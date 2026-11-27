@@ -1,0 +1,118 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Values mirror src/design/tokens.js (DESIGN_SYSTEM §2). */
+:root {
+  --bg: #F2F8F6;
+  --surface: #FFFFFF;
+  --surface-muted: #E4F2EE;
+  --border: #DCEBE7;
+  --text: #163B36;
+  --text-muted: #4A6662;
+  --primary: #1F7A6C;
+  --on-primary: #FFFFFF;
+  --primary-soft: #8FC9BC;
+  --accent: #F2A65A;
+  --focus: #1F7A6C;
+  --error: #8E3B6B;
+  --risk-low: #24693F;
+  --risk-low-bg: #E2F3E9;
+  --risk-low-shape: #4FB37A;
+  --risk-mid: #8A5A00;
+  --risk-mid-bg: #FFF3CF;
+  --risk-mid-shape: #E8B93A;
+  --risk-high: #A4501A;
+  --risk-high-bg: #FFE9D6;
+  --risk-high-shape: #E98B4A;
+
+  --shadow-card-value: 0 2px 8px rgb(22 59 54 / .06);
+  --shadow-raised-value: 0 8px 24px rgb(22 59 54 / .10);
+
+  --dur-micro: 150ms;
+  --dur-base: 250ms;
+  --dur-enter: 400ms;
+  --dur-gauge: 1400ms;
+  --ease-enter: cubic-bezier(.2, .8, .2, 1);
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #0F1E1C;
+  --surface: #16302C;
+  --surface-muted: #1D3B36;
+  --border: #2A4A44;
+  --text: #E3F1EE;
+  --text-muted: #9DB8B3;
+  --primary: #5CC4B0;
+  --on-primary: #0F1E1C;
+  --primary-soft: #3E8F80;
+  --accent: #F4A672;
+  --focus: #5CC4B0;
+  --error: #E9A3C9;
+  --risk-low: #7FD39F;
+  --risk-low-bg: #1D3B36;
+  --risk-low-shape: #7FD39F;
+  --risk-mid: #F2CD6B;
+  --risk-mid-bg: #1D3B36;
+  --risk-mid-shape: #F2CD6B;
+  --risk-high: #F4A672;
+  --risk-high-bg: #1D3B36;
+  --risk-high-shape: #F4A672;
+  --shadow-card-value: 0 0 0 transparent;
+  --shadow-raised-value: 0 0 0 transparent;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-primary-soft: var(--primary-soft);
+  --color-accent: var(--accent);
+  --color-error: var(--error);
+  --color-risk-low: var(--risk-low);
+  --color-risk-low-bg: var(--risk-low-bg);
+  --color-risk-low-shape: var(--risk-low-shape);
+  --color-risk-mid: var(--risk-mid);
+  --color-risk-mid-bg: var(--risk-mid-bg);
+  --color-risk-mid-shape: var(--risk-mid-shape);
+  --color-risk-high: var(--risk-high);
+  --color-risk-high-bg: var(--risk-high-bg);
+  --color-risk-high-shape: var(--risk-high-shape);
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --shadow-card: var(--shadow-card-value);
+  --shadow-raised: var(--shadow-raised-value);
+}
+
+@layer base {
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 24px;
+  }
+  @media (min-width: 1024px) {
+    body { font-size: 16px; line-height: 26px; }
+  }
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  button, [role="button"], a, [role="radio"] { cursor: pointer; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
