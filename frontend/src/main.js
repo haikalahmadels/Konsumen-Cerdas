@@ -5,5 +5,6 @@ import '@fontsource/plus-jakarta-sans/700.css'
 import '@fontsource/plus-jakarta-sans/800.css'
 import './assets/main.css'
 import App from './App.vue'
+import { reveal } from './directives/reveal'
 
-createApp(App).mount('#app')
+createApp(App).directive('reveal', reveal).mount('#app')
