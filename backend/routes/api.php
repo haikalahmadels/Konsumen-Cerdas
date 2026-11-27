@@ -10,4 +10,9 @@ Route::post('auth/login', [AuthController::class, 'login'])->middleware('throttl
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('auth/logout', [AuthController::class, 'logout']);
     Route::get('auth/me', [AuthController::class, 'me']);
+
+    // Admin endpoints (docs/API.md §12) are added here by each feature plan.
+    Route::prefix('admin')->middleware('role:admin')->group(function () {
+        //
+    });
 });
