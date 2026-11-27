@@ -37,3 +37,14 @@ describe('ReasonItem', () => {
     expect(w.attributes('data-variant')).toBe('warning')
   })
 })
+
+describe('unexpected level from the API', () => {
+  it('RiskGauge falls back to the score band instead of crashing', () => {
+    const w = mount(RiskGauge, { props: { score: 72, level: 'TINGGI' } })
+    expect(w.find('[role="img"]').attributes('aria-label')).toBe('Skor risiko 72 dari 100, kategori Tinggi')
+  })
+
+  it('RiskBadge falls back to the score band when given one', () => {
+    expect(mount(RiskBadge, { props: { level: null, score: 10 } }).text()).toContain('Risiko Rendah')
+  })
+})

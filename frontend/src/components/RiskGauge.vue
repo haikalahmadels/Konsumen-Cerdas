@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, toRef } from 'vue'
-import { RISK_META } from '@/design/risk'
+import { RISK_META, resolveLevel } from '@/design/risk'
 import { useCountUp } from '@/composables/useCountUp'
 import { useReducedMotion } from '@/composables/useReducedMotion'
 
@@ -12,7 +12,7 @@ const emit = defineEmits(['done'])
 
 const DURATION = 1400
 const ARC = Math.PI * 60 // length of the half-circle path below
-const meta = computed(() => RISK_META[props.level])
+const meta = computed(() => RISK_META[resolveLevel(props.level, props.score)])
 const { value, start } = useCountUp(toRef(props, 'score'), { duration: DURATION })
 const offset = computed(() => ARC * (1 - Math.min(Math.max(value.value, 0), 100) / 100))
 const label = computed(() => `Skor risiko ${props.score} dari 100, kategori ${meta.value.short}`)

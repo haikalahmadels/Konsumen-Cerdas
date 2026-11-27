@@ -1,9 +1,12 @@
 <script setup>
 import { computed } from 'vue'
-import { RISK_META } from '@/design/risk'
+import { RISK_META, resolveLevel } from '@/design/risk'
 
-const props = defineProps({ level: { type: String, required: true } })
-const meta = computed(() => RISK_META[props.level])
+const props = defineProps({
+  level: { type: String, default: null },
+  score: { type: Number, default: undefined }, // fallback when level is missing or unknown
+})
+const meta = computed(() => RISK_META[resolveLevel(props.level, props.score)])
 </script>
 
 <template>
