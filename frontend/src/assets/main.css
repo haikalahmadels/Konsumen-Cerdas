@@ -33,6 +33,9 @@
   --dur-enter: 400ms;
   --dur-gauge: 1400ms;
   --ease-enter: cubic-bezier(.2, .8, .2, 1);
+  /* Kiko keeps the same eye/ink colors in both themes (DESIGN_SYSTEM §8.2) */
+  --kiko-eye: #FFFFFF;
+  --kiko-ink: #163B36;
   color-scheme: light;
 }
 
