@@ -9,9 +9,22 @@ import App from './App.vue'
 import { reveal } from './directives/reveal'
 import { router } from './router'
 import { useAuthStore } from './stores/auth'
+import { setUnauthorizedHandler } from './api/client'
 
 const app = createApp(App)
 app.use(createPinia())
-// Resolve the stored session before the router runs its guards.
-await useAuthStore().init()
+const auth = useAuthStore()
+
+// Mid-session 401: end the session, and leave protected pages for the login page.
+setUnauthorizedHandler(() => {
+  if (!auth.isAuthenticated) return
+  auth.expire()
+  const current = router.currentRoute.value
+  if (current.meta.requiresAuth || current.meta.requiresAdmin) {
+    router.replace({ path: '/masuk', query: { redirect: current.fullPath } })
+  }
+})
+
+// Resolve the stored session before the router runs its guards (client timeout caps the wait).
+await auth.init()
 app.use(router).directive('reveal', reveal).mount('#app')

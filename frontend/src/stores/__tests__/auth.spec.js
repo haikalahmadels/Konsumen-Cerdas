@@ -66,3 +66,15 @@ describe('useAuthStore', () => {
     expect(localStorage.getItem('kc-token')).toBeNull()
   })
 })
+
+describe('session expiry', () => {
+  it('expire() drops the user and token without calling the API', async () => {
+    api.login.mockResolvedValue({ user: rina, token: 't' })
+    const auth = useAuthStore()
+    await auth.login({ email: 'rina@mail.test', password: 'x' })
+    auth.expire()
+    expect(auth.role).toBe('guest')
+    expect(localStorage.getItem('kc-token')).toBeNull()
+    expect(api.logout).not.toHaveBeenCalled()
+  })
+})

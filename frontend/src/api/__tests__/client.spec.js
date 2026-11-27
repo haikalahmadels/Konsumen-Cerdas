@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import client, { setToken, toApiError } from '@/api/client'
 
 const runRequestInterceptors = async (config) => {
@@ -46,5 +46,30 @@ describe('toApiError', () => {
       code: undefined,
       errors: {},
     })
+  })
+})
+
+describe('resilience', () => {
+  it('gives up on a hanging API after 10 seconds', () => {
+    expect(client.defaults.timeout).toBe(10000)
+  })
+
+  it('reports a 401 on an authenticated call to the unauthorized handler', async () => {
+    const { setUnauthorizedHandler } = await import('@/api/client')
+    const handler = vi.fn()
+    setUnauthorizedHandler(handler)
+    const onRejected = client.interceptors.response.handlers.find(Boolean).rejected
+    setToken('dead')
+    await expect(onRejected({ response: { status: 401 }, config: { headers: { Authorization: 'Bearer dead' } } })).rejects.toBeDefined()
+    expect(handler).toHaveBeenCalledTimes(1)
+  })
+
+  it('ignores 401s on calls made without a token (wrong login is a 422 anyway)', async () => {
+    const { setUnauthorizedHandler } = await import('@/api/client')
+    const handler = vi.fn()
+    setUnauthorizedHandler(handler)
+    const onRejected = client.interceptors.response.handlers.find(Boolean).rejected
+    await expect(onRejected({ response: { status: 401 }, config: { headers: {} } })).rejects.toBeDefined()
+    expect(handler).not.toHaveBeenCalled()
   })
 })

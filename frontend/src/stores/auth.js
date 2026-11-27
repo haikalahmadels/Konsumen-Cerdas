@@ -46,5 +46,8 @@ export const useAuthStore = defineStore('auth', () => {
     clear()
   }
 
-  return { user, ready, isAuthenticated, role, isAdmin, init, register, login, logout }
+  // Token expired or revoked server-side: drop the session without calling the API.
+  const expire = clear
+
+  return { user, ready, isAuthenticated, role, isAdmin, init, register, login, logout, expire }
 })

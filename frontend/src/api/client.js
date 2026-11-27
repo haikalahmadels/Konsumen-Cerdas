@@ -36,6 +36,7 @@ export function toApiError(err) {
 const client = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL,
   headers: { Accept: 'application/json' },
+  timeout: 10000, // a hanging API must not leave the app blank (main.js awaits /auth/me)
 })
 
 client.interceptors.request.use((config) => {
@@ -43,5 +44,19 @@ client.interceptors.request.use((config) => {
   if (token) config.headers.Authorization = `Bearer ${token}`
   return config
 })
+
+// Set by main.js: ends the local session when the server says the token is dead.
+let onUnauthorized = () => {}
+export function setUnauthorizedHandler(fn) {
+  onUnauthorized = fn
+}
+
+client.interceptors.response.use(
+  (res) => res,
+  (err) => {
+    if (err?.response?.status === 401 && err.config?.headers?.Authorization) onUnauthorized()
+    return Promise.reject(err)
+  },
+)
 
 export default client
