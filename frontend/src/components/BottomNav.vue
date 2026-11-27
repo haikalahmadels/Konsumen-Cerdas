@@ -2,15 +2,16 @@
 import { computed } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { BookOpen, House, LogIn, MessageSquareText, ShieldCheck, UserRound } from 'lucide-vue-next'
-import { session } from '@/stores/session'
+import { useAuthStore } from '@/stores/auth'
 
 const route = useRoute()
+const auth = useAuthStore()
 const items = computed(() => [
   { to: '/', label: 'Beranda', icon: House },
   { to: '/cek-toko', label: 'Cek Toko', icon: ShieldCheck },
   { to: '/edukasi', label: 'Edukasi', icon: BookOpen },
   { to: '/simulasi', label: 'Simulasi', icon: MessageSquareText },
-  session.role === 'guest' ? { to: '/masuk', label: 'Masuk', icon: LogIn } : { to: '/akun', label: 'Akun', icon: UserRound },
+  auth.role === 'guest' ? { to: '/masuk', label: 'Masuk', icon: LogIn } : { to: '/akun', label: 'Akun', icon: UserRound },
 ])
 const isActive = (to) => (to === '/' ? route.path === '/' : route.path.startsWith(to))
 </script>

@@ -1,0 +1,68 @@
+import { createPinia, setActivePinia } from 'pinia'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+vi.mock('@/api/auth', () => ({
+  register: vi.fn(),
+  login: vi.fn(),
+  logout: vi.fn(),
+  me: vi.fn(),
+}))
+
+import * as api from '@/api/auth'
+import { useAuthStore } from '@/stores/auth'
+
+const rina = { id: 12, name: 'Rina', email: 'rina@mail.test', role: 'user', research_consent: true }
+
+beforeEach(() => {
+  setActivePinia(createPinia())
+  localStorage.clear()
+  vi.clearAllMocks()
+})
+
+describe('useAuthStore', () => {
+  it('login stores the token and sets the role', async () => {
+    api.login.mockResolvedValue({ user: { ...rina, role: 'admin' }, token: '12|abc' })
+    const auth = useAuthStore()
+    await auth.login({ email: 'rina@mail.test', password: 'rahasia123' })
+    expect(localStorage.getItem('kc-token')).toBe('12|abc')
+    expect(auth.role).toBe('admin')
+    expect(auth.isAdmin).toBe(true)
+  })
+
+  it('init clears a stale token when /auth/me answers 401', async () => {
+    localStorage.setItem('kc-token', 'old')
+    api.me.mockRejectedValue({ status: 401, message: 'Sesi berakhir.', errors: {} })
+    const auth = useAuthStore()
+    await auth.init()
+    expect(localStorage.getItem('kc-token')).toBeNull()
+    expect(auth.role).toBe('guest')
+    expect(auth.ready).toBe(true)
+  })
+
+  it('init without a token skips the API', async () => {
+    const auth = useAuthStore()
+    await auth.init()
+    expect(api.me).not.toHaveBeenCalled()
+    expect(auth.ready).toBe(true)
+    expect(auth.isAuthenticated).toBe(false)
+  })
+
+  it('init keeps the token when the server is unreachable', async () => {
+    localStorage.setItem('kc-token', 'still-good')
+    api.me.mockRejectedValue({ status: 0, message: 'offline', errors: {} })
+    const auth = useAuthStore()
+    await auth.init()
+    expect(localStorage.getItem('kc-token')).toBe('still-good')
+    expect(auth.ready).toBe(true)
+  })
+
+  it('logout clears state even if the API call fails', async () => {
+    api.login.mockResolvedValue({ user: rina, token: 't' })
+    api.logout.mockRejectedValue({ status: 500 })
+    const auth = useAuthStore()
+    await auth.login({ email: 'rina@mail.test', password: 'x' })
+    await auth.logout()
+    expect(auth.user).toBeNull()
+    expect(localStorage.getItem('kc-token')).toBeNull()
+  })
+})

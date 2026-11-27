@@ -4,9 +4,10 @@ import { RouterLink, useRoute } from 'vue-router'
 import AppLogo from './AppLogo.vue'
 import BaseButton from './BaseButton.vue'
 import ThemeToggle from './ThemeToggle.vue'
-import { session } from '@/stores/session'
+import { useAuthStore } from '@/stores/auth'
 
 const route = useRoute()
+const auth = useAuthStore()
 const links = [
   { to: '/cek-toko', label: 'Cek Toko' },
   { to: '/edukasi', label: 'Edukasi' },
@@ -45,7 +46,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
       </nav>
       <div class="flex items-center gap-2">
         <div class="hidden lg:block"><ThemeToggle compact /></div>
-        <BaseButton v-if="session.role === 'guest'" to="/masuk" variant="secondary">Masuk</BaseButton>
+        <BaseButton v-if="auth.role === 'guest'" to="/masuk" variant="secondary">Masuk</BaseButton>
         <BaseButton v-else to="/akun" variant="ghost">Akun</BaseButton>
       </div>
     </div>

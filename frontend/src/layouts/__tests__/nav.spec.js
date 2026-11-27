@@ -1,7 +1,8 @@
 import { mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { session } from '@/stores/session'
+import { createPinia, setActivePinia } from 'pinia'
+import { useAuthStore } from '@/stores/auth'
 import BottomNav from '@/components/BottomNav.vue'
 import AppHeader from '@/components/AppHeader.vue'
 
@@ -19,11 +20,13 @@ async function mountWith(Comp, path = '/') {
   const router = makeRouter()
   router.push(path)
   await router.isReady()
-  return mount(Comp, { global: { plugins: [router] } })
+  return mount(Comp, { global: { plugins: [router, pinia] } })
 }
 
+let pinia
 beforeEach(() => {
-  session.role = 'guest'
+  pinia = createPinia()
+  setActivePinia(pinia)
 })
 
 describe('BottomNav', () => {
@@ -35,7 +38,7 @@ describe('BottomNav', () => {
   })
 
   it('ends with "Akun" for signed-in users', async () => {
-    session.role = 'user'
+    useAuthStore().user = { id: 1, name: 'Rina', role: 'user' }
     const w = await mountWith(BottomNav)
     expect(w.findAll('a').at(-1).text()).toBe('Akun')
   })
