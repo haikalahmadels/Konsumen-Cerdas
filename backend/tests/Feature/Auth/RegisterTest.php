@@ -55,11 +55,11 @@ it('returns Indonesian validation messages', function () {
         ->assertJsonPath('errors.password.0', 'Password minimal 8 karakter.');
 });
 
-it('rate limits registration to 3 per minute per IP', function () {
-    foreach (range(1, 3) as $i) {
+it('rate limits registration to 10 per minute per IP', function () {
+    foreach (range(1, 10) as $i) {
         $this->postJson('/api/v1/auth/register', registerBody(['email' => "u{$i}@mail.test"]))->assertCreated();
     }
-    $this->postJson('/api/v1/auth/register', registerBody(['email' => 'u4@mail.test']))
+    $this->postJson('/api/v1/auth/register', registerBody(['email' => 'u11@mail.test']))
         ->assertStatus(429)
         ->assertJsonPath('code', 'TOO_MANY_REQUESTS');
 });

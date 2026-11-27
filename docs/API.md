@@ -123,7 +123,7 @@ Format mengikuti bawaan Laravel API Resource.
 | Endpoint | Batas |
 | --- | --- |
 | `POST /auth/login` | 5 per menit per kombinasi email dan IP |
-| `POST /auth/register` | 3 per menit per IP |
+| `POST /auth/register` | 10 per menit per IP (cukup untuk satu kelas yang mendaftar bersamaan lewat satu jaringan kampus) |
 | `POST /assessments` | 30 per menit per IP |
 | `POST /community-reports` | 5 per hari per pengguna |
 | Endpoint lain | 60 per menit per pengguna atau IP |

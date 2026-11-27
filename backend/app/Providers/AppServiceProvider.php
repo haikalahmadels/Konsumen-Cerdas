@@ -23,7 +23,8 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         // docs/API.md §1.6
-        RateLimiter::for('register', fn (Request $request) => Limit::perMinute(3)->by($request->ip()));
+        // 10/min so a class signing up together behind one campus NAT is not blocked
+        RateLimiter::for('register', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
         RateLimiter::for('login', fn (Request $request) => Limit::perMinute(5)
             ->by(mb_strtolower(trim((string) $request->input('email'))).'|'.$request->ip()));
     }
