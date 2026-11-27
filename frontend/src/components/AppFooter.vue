@@ -1,7 +1,6 @@
 <script setup>
 import { RouterLink } from 'vue-router'
 import ThemeToggle from './ThemeToggle.vue'
-import { session } from '@/stores/session'
 </script>
 
 <template>
@@ -12,8 +11,8 @@ import { session } from '@/stores/session'
         <li><RouterLink to="/statistik" class="inline-flex min-h-11 items-center px-2 text-text-muted hover:text-text">Statistik</RouterLink></li>
         <li><RouterLink to="/kebijakan-privasi" class="inline-flex min-h-11 items-center px-2 text-text-muted hover:text-text">Kebijakan Privasi</RouterLink></li>
       </ul>
-      <!-- on phones guests have no Akun menu, so the theme switch lives here -->
-      <ThemeToggle v-if="session.role === 'guest'" class="md:hidden" />
+      <!-- below lg the header has no room for the theme switch, so it lives here -->
+      <div class="lg:hidden"><ThemeToggle /></div>
     </div>
   </footer>
 </template>

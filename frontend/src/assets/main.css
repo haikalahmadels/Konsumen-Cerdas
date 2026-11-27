@@ -96,6 +96,11 @@
 }
 
 @layer base {
+  /* keep focused elements clear of the fixed bottom nav (phones) and header (md+) */
+  html { scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
+  @media (min-width: 768px) {
+    html { scroll-padding-top: 5rem; scroll-padding-bottom: 0; }
+  }
   body {
     background: var(--bg);
     color: var(--text);
