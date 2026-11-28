@@ -672,9 +672,9 @@ Schema::create('assessment_answers', function (Blueprint $table) {
 | Seeder | Isi | Jumlah |
 | --- | --- | --- |
 | `AdminSeeder` | 1 admin dan 1 pengguna contoh | 2 baris |
-| `MasterSeeder` | Platform, kategori produk, modus penipuan | 4 / 6 / 8 baris |
+| `MasterSeeder` | Platform dan kategori produk (modus penipuan di-seed oleh F7) | 4 / 6 baris |
 | `ModuleSeeder` | Modul edukasi | ≥ 6 modul |
-| `IndicatorSeeder` | 6 indikator dengan bobot awal dan opsinya (sesuai PRD Bagian 7.2) | 6 indikator, 21 opsi |
+| `IndicatorSeeder` | 6 indikator dengan bobot awal dan opsinya (sesuai PRD Bagian 7.2) | 6 indikator, 22 opsi (I5 punya 4 opsi) |
 | `QuestionSeeder` | Bank soal pre-test/post-test | 18 soal × 4 opsi |
 | `ReviewCaseSeeder` | Ulasan sintetis untuk simulasi | ≥ 30 ulasan |
 | `ComplaintTemplateSeeder` | Template surat | ≥ 3 (satu per target) |

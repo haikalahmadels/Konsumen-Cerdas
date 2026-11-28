@@ -410,7 +410,9 @@ Mengirim jawaban kuesioner. Server menghitung skor dengan `RiskScoringService`, 
 
 **Respons 201**
 
-Contoh ini menunjukkan aturan override. Skor 35 seharusnya masuk kategori "Sedang", tetapi karena ada transfer ke rekening pribadi **dan** ajakan bertransaksi di luar platform, kategorinya dinaikkan menjadi "Tinggi".
+Contoh ini menunjukkan aturan override (PRD §7.4). Skor 35 seharusnya masuk kategori "Sedang", tetapi karena ada transfer ke rekening pribadi **dan** ajakan bertransaksi di luar platform, kategorinya dinaikkan menjadi "Tinggi".
+
+Jika hanya **satu** red flag muncul, kategori minimal "Sedang". Contohnya, hanya I4 = "Transfer ke rekening pribadi" dengan jawaban lain aman menghasilkan `total_score: 25.0`, `risk_level: "sedang"`, `is_overridden: true`, dan `override_reason: "Penjual meminta transfer ke rekening pribadi, jadi risikonya minimal Sedang."`. Jika skor sudah setinggi atau melebihi batas bawahnya, `is_overridden` bernilai `false` dan `override_reason` bernilai `null`.
 
 ```json
 {

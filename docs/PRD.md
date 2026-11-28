@@ -128,7 +128,7 @@ Prioritas memakai metode **MoSCoW**: Must, Should, Could. Fitur **Must** wajib s
 - [ ] Form berisi 6 indikator (Bagian 7). Setiap indikator wajib dijawab dan memakai satu pilihan jawaban.
 - [ ] Pengguna juga memilih platform dan kategori produk. Nama toko boleh diisi, tetapi tidak wajib.
 - [ ] Hasil menampilkan skor 0–100, kategori (Rendah, Sedang, atau Tinggi), penjelasan untuk setiap indikator bernilai ≥ 50, saran tindakan, dan tautan ke modul edukasi terkait.
-- [ ] Aturan red flag override berjalan sesuai Bagian 7.4.
+- [ ] Aturan red flag override berjalan sesuai Bagian 7.4 (satu red flag → minimal Sedang, dua red flag → Tinggi).
 - [ ] Hasil selalu mencantumkan disclaimer: *"Hasil ini adalah indikasi risiko, bukan vonis bahwa toko melakukan penipuan."*
 - [ ] Penilaian oleh pengunjung disimpan anonim (`user_id = null`).
 - [ ] Hasil penilaian hanya bisa dibuka oleh pemiliknya atau oleh admin.
@@ -249,7 +249,7 @@ Bobot di tabel ini hanyalah **contoh awal**. Bobot final ditentukan dengan AHP (
 | I2 | Kejelasan kontak & alamat | 0,15 | Lengkap & terverifikasi → 0 · Sebagian → 40 · Hanya nomor WhatsApp / tidak ada → 80 |
 | I3 | Pola ulasan | 0,20 | Bervariasi & ada foto asli → 0 · Sedikit ulasan → 40 · Tidak ada ulasan → 60 · Banyak ulasan singkat seragam dalam waktu berdekatan → 80 |
 | I4 | Metode pembayaran | 0,25 | Sistem resmi platform/rekber → 0 · COD → 20 · E-wallet/transfer ke akun atas nama toko di luar sistem → 60 · Transfer ke rekening pribadi → 100 |
-| I5 | Kewajaran harga | 0,15 | Wajar → 0 · Sedikit di bawah pasar (≤ 20%) → 30 · Jauh di bawah pasar (> 40%) → 90 |
+| I5 | Kewajaran harga | 0,15 | Wajar → 0 · Sedikit di bawah pasar (≤ 20%) → 30 · Cukup jauh di bawah pasar (21–40%) → 60 · Jauh di bawah pasar (> 40%) → 90 |
 | I6 | Ajakan transaksi di luar platform | 0,10 | Tidak ada → 0 · Ada → 100 |
 
 I1–I4 diambil langsung dari judul proyek. I5 dan I6 ditambahkan karena keduanya modus umum penipuan online.
@@ -264,7 +264,16 @@ I1–I4 diambil langsung dari judul proyek. I5 dan I6 ditambahkan karena keduany
 
 ### 7.4 Aturan red flag (override)
 
-Jika I4 = "Transfer ke rekening pribadi" **dan** I6 = "Ada", kategori langsung menjadi **Tinggi**, berapa pun skornya. Hasil juga diberi penanda `is_overridden = true`.
+Dua jawaban dianggap red flag: I4 = "Transfer ke rekening pribadi" dan I6 = "Ada". Aturannya (diperbarui 28 November 2026):
+
+| Red flag yang muncul | Kategori minimal |
+| --- | --- |
+| Salah satu (I4 **atau** I6) | **Sedang** |
+| Keduanya (I4 **dan** I6) | **Tinggi** |
+
+Kategori hanya pernah dinaikkan, tidak pernah diturunkan. Jika aturan ini benar-benar menaikkan kategori dari hasil skornya, hasil diberi penanda `is_overridden = true` beserta alasannya.
+
+Alasan aturan batas bawah: dengan bobot awal, toko yang hanya meminta transfer ke rekening pribadi mendapat skor 25 (Rendah). Untuk alat keamanan konsumen, hasil itu terlalu longgar, dan aturan ini tetap berlaku berapa pun bobot hasil AHP nanti.
 
 ### 7.5 Penentuan bobot final (AHP) dan validasi
 
