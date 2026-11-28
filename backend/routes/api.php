@@ -33,5 +33,6 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::apiResource('risk-indicators', Admin\RiskIndicatorController::class)->except('show');
         Route::post('risk-indicators/{riskIndicator}/options', [Admin\IndicatorOptionController::class, 'store']);
         Route::apiResource('indicator-options', Admin\IndicatorOptionController::class)->only(['update', 'destroy']);
+        Route::apiResource('modules', Admin\EduModuleController::class)->except('show');
     });
 });
