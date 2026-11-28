@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\EduModuleController;
 use App\Http\Controllers\Api\V1\MasterController;
 use App\Http\Controllers\Api\V1\RiskIndicatorController;
+use App\Http\Controllers\Api\V1\TestController;
 use Illuminate\Support\Facades\Route;
 
 // Mounted at /api/v1 (bootstrap/app.php).
@@ -25,6 +26,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('auth/me', [AuthController::class, 'me']);
     Route::get('me/assessments', [AssessmentController::class, 'mine']);
     Route::post('modules/{slug}/complete', [EduModuleController::class, 'complete']);
+    Route::post('tests/{type}/attempts', [TestController::class, 'start'])->whereIn('type', ['pre', 'post']);
+    Route::post('test-attempts/{testAttempt}/submit', [TestController::class, 'submit']);
+    Route::get('me/test-results', [TestController::class, 'results']);
 
     // Admin endpoints (docs/API.md §12) are added here by each feature plan.
     Route::prefix('admin')->middleware('role:admin')->group(function () {
