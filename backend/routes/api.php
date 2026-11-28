@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\Admin;
 use App\Http\Controllers\Api\V1\AssessmentController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\EduModuleController;
 use App\Http\Controllers\Api\V1\MasterController;
 use App\Http\Controllers\Api\V1\RiskIndicatorController;
 use Illuminate\Support\Facades\Route;
@@ -14,6 +15,8 @@ Route::get('product-categories', [MasterController::class, 'productCategories'])
 Route::get('risk-indicators', [RiskIndicatorController::class, 'index']);
 Route::post('assessments', [AssessmentController::class, 'store'])->middleware('throttle:assessments');
 Route::get('assessments/{assessment:uuid}', [AssessmentController::class, 'show']);
+Route::get('modules', [EduModuleController::class, 'index']);
+Route::get('modules/{slug}', [EduModuleController::class, 'show']);
 
 Route::post('auth/login', [AuthController::class, 'login'])->middleware('throttle:login');
 
@@ -21,6 +24,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('auth/logout', [AuthController::class, 'logout']);
     Route::get('auth/me', [AuthController::class, 'me']);
     Route::get('me/assessments', [AssessmentController::class, 'mine']);
+    Route::post('modules/{slug}/complete', [EduModuleController::class, 'complete']);
 
     // Admin endpoints (docs/API.md §12) are added here by each feature plan.
     Route::prefix('admin')->middleware('role:admin')->group(function () {
