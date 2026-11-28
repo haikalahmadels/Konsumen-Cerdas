@@ -1,6 +1,7 @@
 <script setup>
 import { computed, nextTick, ref } from 'vue'
 import OptionCard from './OptionCard.vue'
+import { radioKeydown } from '@/composables/radioKeys'
 
 const props = defineProps({
   modelValue: { type: [String, Number, Boolean, null], default: null },
@@ -23,19 +24,7 @@ async function select(i, focus = false) {
   }
 }
 
-function onKeydown(e, i) {
-  const n = props.options.length
-  if (['ArrowDown', 'ArrowRight'].includes(e.key)) {
-    e.preventDefault()
-    select((i + 1) % n, true)
-  } else if (['ArrowUp', 'ArrowLeft'].includes(e.key)) {
-    e.preventDefault()
-    select((i - 1 + n) % n, true)
-  } else if (e.key === ' ' || e.key === 'Enter') {
-    e.preventDefault()
-    select(i)
-  }
-}
+const onKeydown = (e, i) => radioKeydown(e, i, props.options.length, select)
 </script>
 
 <template>
