@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\EduModule;
 use App\Models\IndicatorOption;
 use App\Models\RiskIndicator;
 use Illuminate\Database\Seeder;
@@ -10,12 +11,26 @@ use Illuminate\Database\Seeder;
 // Options: [label, risk_value, explanation (only for values >= 50), red_flag_key].
 class IndicatorSeeder extends Seeder
 {
+    // Recommended module per indicator (F2). Looked up by slug; stays null when modules are not seeded.
+    private const MODULE_FOR = [
+        'I1' => 'ciri-toko-berisiko', 'I2' => 'ciri-toko-berisiko', 'I5' => 'ciri-toko-berisiko',
+        'I4' => 'metode-pembayaran-aman', 'I6' => 'metode-pembayaran-aman',
+        'I3' => 'mengenali-ulasan-palsu',
+    ];
+
     public function run(): void
     {
         foreach ($this->indicators() as $i => [$code, $question, $description, $weight, $options]) {
             $indicator = RiskIndicator::updateOrCreate(
                 ['code' => $code],
-                ['question' => $question, 'description' => $description, 'weight' => $weight, 'sort_order' => $i + 1, 'is_active' => true],
+                [
+                    'question' => $question,
+                    'description' => $description,
+                    'weight' => $weight,
+                    'sort_order' => $i + 1,
+                    'is_active' => true,
+                    'edu_module_id' => EduModule::where('slug', self::MODULE_FOR[$code])->value('id'),
+                ],
             );
 
             foreach ($options as $j => [$label, $value, $explanation, $flag]) {
