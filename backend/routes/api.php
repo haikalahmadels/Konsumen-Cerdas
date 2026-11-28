@@ -5,7 +5,9 @@ use App\Http\Controllers\Api\V1\AssessmentController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\EduModuleController;
 use App\Http\Controllers\Api\V1\MasterController;
+use App\Http\Controllers\Api\V1\ProgressController;
 use App\Http\Controllers\Api\V1\RiskIndicatorController;
+use App\Http\Controllers\Api\V1\SusController;
 use App\Http\Controllers\Api\V1\TestController;
 use Illuminate\Support\Facades\Route;
 
@@ -17,7 +19,7 @@ Route::get('risk-indicators', [RiskIndicatorController::class, 'index']);
 Route::post('assessments', [AssessmentController::class, 'store'])->middleware('throttle:assessments');
 Route::get('assessments/{assessment:uuid}', [AssessmentController::class, 'show']);
 Route::get('modules', [EduModuleController::class, 'index']);
-Route::get('modules/{slug}', [EduModuleController::class, 'show']);
+Route::get('modules/{slug}', [EduModuleController::class, 'show'])->middleware('pretest.done');
 
 Route::post('auth/login', [AuthController::class, 'login'])->middleware('throttle:login');
 
@@ -25,7 +27,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('auth/logout', [AuthController::class, 'logout']);
     Route::get('auth/me', [AuthController::class, 'me']);
     Route::get('me/assessments', [AssessmentController::class, 'mine']);
-    Route::post('modules/{slug}/complete', [EduModuleController::class, 'complete']);
+    Route::post('modules/{slug}/complete', [EduModuleController::class, 'complete'])->middleware('pretest.done');
+    Route::get('me/progress', [ProgressController::class, 'show']);
+    Route::post('sus-responses', [SusController::class, 'store']);
     Route::post('tests/{type}/attempts', [TestController::class, 'start'])->whereIn('type', ['pre', 'post']);
     Route::post('test-attempts/{testAttempt}/submit', [TestController::class, 'submit']);
     Route::get('me/test-results', [TestController::class, 'results']);

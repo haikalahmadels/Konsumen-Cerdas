@@ -4,10 +4,15 @@ use App\Models\Question;
 use App\Models\QuestionOption;
 use App\Models\TestAttempt;
 use App\Models\User;
-use Database\Seeders\QuestionSeeder;
+use App\Models\Assessment;
+use App\Models\EduModule;
+use App\Models\ModuleProgress;
+use App\Models\Platform;
+use App\Models\ProductCategory;
+use Database\Seeders\DatabaseSeeder;
 
 beforeEach(function () {
-    $this->seed(QuestionSeeder::class);
+    $this->seed(DatabaseSeeder::class);
     $this->user = User::factory()->create();
 });
 
@@ -33,6 +38,13 @@ function answersFor(array $served, bool $correct = true): array
         'question_id' => $q['id'],
         'question_option_id' => QuestionOption::where('question_id', $q['id'])->where('is_correct', $correct)->value('id'),
     ])->all();
+}
+
+// Meets the post-test requirements (3 modules + 1 assessment after the pre-test).
+function unlockPost(User $user): void
+{
+    EduModule::orderBy('sort_order')->take(3)->get()->each(fn ($m) => ModuleProgress::firstOrCreate(['user_id' => $user->id, 'edu_module_id' => $m->id], ['completed_at' => now()]));
+    Assessment::create(['user_id' => $user->id, 'platform_id' => Platform::value('id'), 'product_category_id' => ProductCategory::value('id'), 'total_score' => 0, 'risk_level' => 'rendah']);
 }
 
 function startTest(string $type)
@@ -121,6 +133,7 @@ it('requires the pre-test before the post-test', function () {
 it('stores a null N-gain when the pre-test was already 100', function () {
     $pre = startTest('pre')->json('data');
     $this->actingAs($this->user, 'sanctum')->postJson("/api/v1/test-attempts/{$pre['attempt_id']}/submit", ['answers' => answersFor($pre['questions'])]);
+    unlockPost($this->user);
     $post = startTest('post')->assertCreated()->json('data');
     $res = $this->actingAs($this->user, 'sanctum')->postJson("/api/v1/test-attempts/{$post['attempt_id']}/submit", ['answers' => answersFor($post['questions'])])->assertOk();
     expect($res->json('data.pretest_score'))->toEqual(100)->and($res->json('data.n_gain'))->toBeNull()->and($res->json('data.n_gain_category'))->toBeNull();
@@ -132,6 +145,7 @@ it('shows the review only after the post-test', function () {
     $r = $this->actingAs($this->user, 'sanctum')->getJson('/api/v1/me/test-results')->assertOk();
     expect($r->json('data.pre.score'))->toEqual(0)->and($r->json('data.post'))->toBeNull()->and($r->json('data.review'))->toBe([]);
 
+    unlockPost($this->user);
     $post = startTest('post')->json('data');
     $this->actingAs($this->user, 'sanctum')->postJson("/api/v1/test-attempts/{$post['attempt_id']}/submit", ['answers' => answersFor($post['questions'])]);
     $r = $this->actingAs($this->user, 'sanctum')->getJson('/api/v1/me/test-results')->json('data');

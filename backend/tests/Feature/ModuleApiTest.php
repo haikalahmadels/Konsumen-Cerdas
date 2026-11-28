@@ -4,6 +4,7 @@ use App\Models\EduModule;
 use App\Models\Platform;
 use App\Models\ProductCategory;
 use App\Models\RiskIndicator;
+use App\Models\TestAttempt;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Support\Facades\DB;
@@ -32,6 +33,8 @@ it('returns markdown content on the detail endpoint', function () {
 
 it('completes a module idempotently and reflects it in the list', function () {
     $user = User::factory()->create();
+    // F3: modules are locked for signed-in users until the pre-test is submitted
+    TestAttempt::create(['user_id' => $user->id, 'type' => 'pre', 'question_order' => [], 'score' => 50, 'started_at' => now(), 'submitted_at' => now()]);
     $first = $this->actingAs($user, 'sanctum')->postJson('/api/v1/modules/ciri-toko-berisiko/complete')->assertOk();
     $second = $this->actingAs($user, 'sanctum')->postJson('/api/v1/modules/ciri-toko-berisiko/complete')->assertOk();
 

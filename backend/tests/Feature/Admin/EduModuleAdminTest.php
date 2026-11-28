@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\EduModule;
+use App\Models\TestAttempt;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Support\Facades\DB;
@@ -55,6 +56,8 @@ it('validates slugs', function (string $slug, string $message) {
 
 it('keeps progress when the slug changes', function () {
     $user = User::factory()->create();
+    // F3: modules are locked for signed-in users until the pre-test is submitted
+    TestAttempt::create(['user_id' => $user->id, 'type' => 'pre', 'question_order' => [], 'score' => 50, 'started_at' => now(), 'submitted_at' => now()]);
     $this->actingAs($user, 'sanctum')->postJson('/api/v1/modules/ciri-toko-berisiko/complete')->assertOk();
     $module = EduModule::where('slug', 'ciri-toko-berisiko')->first();
 
