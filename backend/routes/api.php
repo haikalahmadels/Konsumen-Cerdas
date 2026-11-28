@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Admin;
 use App\Http\Controllers\Api\V1\AssessmentController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\MasterController;
@@ -23,6 +24,10 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Admin endpoints (docs/API.md §12) are added here by each feature plan.
     Route::prefix('admin')->middleware('role:admin')->group(function () {
-        //
+        // 'weights' must be registered before apiResource so it is not read as {risk_indicator}.
+        Route::put('risk-indicators/weights', [Admin\RiskIndicatorController::class, 'updateWeights']);
+        Route::apiResource('risk-indicators', Admin\RiskIndicatorController::class)->except('show');
+        Route::post('risk-indicators/{riskIndicator}/options', [Admin\IndicatorOptionController::class, 'store']);
+        Route::apiResource('indicator-options', Admin\IndicatorOptionController::class)->only(['update', 'destroy']);
     });
 });
