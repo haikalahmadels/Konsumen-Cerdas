@@ -18,7 +18,25 @@ const publicChildren = [
 
 export const router = createRouter({
   history: createWebHistory(),
-  routes: [{ path: '/', component: PublicLayout, children: publicChildren }],
+  routes: [
+    {
+      path: '/admin',
+      component: () => import('@/layouts/AdminLayout.vue'),
+      props: {
+        links: [
+          { to: '/admin/indikator', label: 'Indikator' },
+          { to: '/admin/indikator/bobot', label: 'Bobot AHP' },
+        ],
+      },
+      meta: { requiresAdmin: true }, // merged into every child's meta, so the guard covers the whole area
+      children: [
+        { path: '', redirect: '/admin/indikator' },
+        { path: 'indikator', name: 'admin-indikator', component: () => import('@/views/admin/IndikatorView.vue'), meta: { title: 'Indikator' } },
+        { path: 'indikator/bobot', name: 'admin-bobot', component: () => import('@/views/admin/BobotView.vue'), meta: { title: 'Bobot AHP' } },
+      ],
+    },
+    { path: '/', component: PublicLayout, children: publicChildren },
+  ],
   scrollBehavior: (_to, _from, saved) => saved ?? { top: 0 },
 })
 

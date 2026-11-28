@@ -36,6 +36,7 @@ async function logout() {
 
     <nav aria-label="Menu akun" class="flex flex-col gap-2">
       <BaseButton variant="secondary" size="lg" block to="/akun/riwayat">Riwayat cek toko</BaseButton>
+      <BaseButton v-if="auth.isAdmin" variant="secondary" size="lg" block to="/admin">Panel admin</BaseButton>
     </nav>
 
     <section class="rounded-lg bg-surface p-6 shadow-card dark:border dark:border-border" aria-labelledby="akun-tema">
