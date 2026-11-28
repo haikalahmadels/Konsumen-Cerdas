@@ -4,10 +4,15 @@ import { useRouter } from 'vue-router'
 import { ShieldCheck } from 'lucide-vue-next'
 import BaseButton from '@/components/BaseButton.vue'
 import ThemeToggle from '@/components/ThemeToggle.vue'
+import EvaluationChecklist from '@/components/EvaluationChecklist.vue'
 import { useAuthStore } from '@/stores/auth'
+import { useProgressStore } from '@/stores/progress'
 import { useToast } from '@/composables/useToast'
 
 const auth = useAuthStore()
+const progressStore = useProgressStore()
+// Admins run no evaluation; participants see their checklist (refreshed each visit).
+if (!auth.isAdmin) progressStore.refresh()
 const router = useRouter()
 const { show } = useToast()
 const busy = ref(false)
@@ -34,7 +39,10 @@ async function logout() {
       </span>
     </section>
 
+    <EvaluationChecklist v-if="!auth.isAdmin && progressStore.progress" :progress="progressStore.progress" />
+
     <nav aria-label="Menu akun" class="flex flex-col gap-2">
+      <BaseButton v-if="progressStore.progress?.pretest_done" variant="secondary" size="lg" block to="/tes/hasil">Hasil tes</BaseButton>
       <BaseButton variant="secondary" size="lg" block to="/akun/riwayat">Riwayat cek toko</BaseButton>
       <BaseButton v-if="auth.isAdmin" variant="secondary" size="lg" block to="/admin">Panel admin</BaseButton>
     </nav>

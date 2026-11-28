@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import * as api from '@/api/auth'
 import { getToken, setToken } from '@/api/client'
 import { useCekTokoDraft } from '@/composables/useCekTokoDraft'
+import { useProgressStore } from './progress'
 
 export const useAuthStore = defineStore('auth', () => {
   const user = ref(null)
@@ -15,7 +16,16 @@ export const useAuthStore = defineStore('auth', () => {
   function clear() {
     user.value = null
     setToken(null)
-    useCekTokoDraft().reset() // shared campus PCs: the next person must not see this user's half-filled answers
+    // shared campus PCs: the next person must not see this user's half-filled answers or progress
+    useCekTokoDraft().reset()
+    useProgressStore().reset()
+    try {
+      Object.keys(sessionStorage)
+        .filter((k) => k.startsWith('kc-test-'))
+        .forEach((k) => sessionStorage.removeItem(k))
+    } catch {
+      // storage blocked: nothing was saved
+    }
   }
 
   async function init() {

@@ -8,6 +8,7 @@ import ModuleCard from '@/components/ModuleCard.vue'
 import Skeleton from '@/components/Skeleton.vue'
 import { getModules } from '@/api/modules'
 import { useAuthStore } from '@/stores/auth'
+import { useProgressStore } from '@/stores/progress'
 
 const CATEGORIES = [
   { value: null, label: 'Semua' },
@@ -20,6 +21,10 @@ const CATEGORIES = [
 const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
+const progressStore = useProgressStore()
+if (auth.isAuthenticated && !auth.isAdmin) progressStore.refresh()
+// Signed-in participants can browse the list but open modules only after the pre-test (PRD F3).
+const needsPretest = computed(() => auth.isAuthenticated && !auth.isAdmin && progressStore.progress?.pretest_done === false)
 const modules = ref([])
 const status = ref('loading') // loading | ready | error
 
@@ -48,6 +53,11 @@ const setCategory = (value) => router.replace({ query: { ...route.query, kategor
     <div>
       <h1 class="text-2xl font-extrabold lg:text-[32px] lg:leading-10">Materi Edukasi</h1>
       <p class="mt-1 max-w-[68ch] text-text-muted">Materi singkat tentang hak konsumen, toko berisiko, ulasan palsu, dan cara komplain. Masing-masing bisa dibaca dalam 5 menit.</p>
+    </div>
+
+    <div v-if="needsPretest" role="status" class="flex flex-col gap-3 rounded-lg bg-surface-muted p-4 sm:flex-row sm:items-center sm:justify-between">
+      <p class="font-semibold">Kerjakan pre-test dulu, ya. Materi terbuka setelah pre-test selesai.</p>
+      <BaseButton to="/tes/pre">Kerjakan pre-test</BaseButton>
     </div>
 
     <div v-if="progress" class="max-w-md">

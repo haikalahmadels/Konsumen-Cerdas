@@ -98,3 +98,17 @@ describe('shared-device privacy', () => {
     expect(draft.value.store_name).toBe('')
   })
 })
+
+describe('evaluation cleanup', () => {
+  it('logout clears saved test answers', async () => {
+    api.login.mockResolvedValue({ user: rina, token: 't' })
+    api.logout.mockResolvedValue(null)
+    const auth = useAuthStore()
+    await auth.login({ email: 'rina@mail.test', password: 'x' })
+    sessionStorage.setItem('kc-test-41', '{"7":28}')
+    sessionStorage.setItem('kc-other', 'keep')
+    await auth.logout()
+    expect(sessionStorage.getItem('kc-test-41')).toBeNull()
+    expect(sessionStorage.getItem('kc-other')).toBe('keep')
+  })
+})

@@ -19,7 +19,7 @@ const auth = useAuthStore()
 const { show } = useToast()
 const module = ref(null)
 const next = ref(null)
-const status = ref('loading') // loading | ready | not-found | error
+const status = ref('loading') // loading | ready | locked | not-found | error
 const done = ref(false)
 const busy = ref(false)
 const celebrate = ref(0) // bump to replay the confetti once per completion
@@ -38,7 +38,7 @@ async function load(slug) {
     const i = list.findIndex((m) => m.slug === slug)
     next.value = i >= 0 ? (list[i + 1] ?? null) : null
   } catch (err) {
-    status.value = err?.status === 404 ? 'not-found' : 'error'
+    status.value = err?.code === 'PRETEST_REQUIRED' ? 'locked' : err?.status === 404 ? 'not-found' : 'error'
   }
 }
 watch(() => route.params.slug, load, { immediate: true })
@@ -69,6 +69,16 @@ async function markDone() {
       <Skeleton shape="line" />
       <Skeleton shape="chart" />
     </div>
+
+    <!-- PRD F3: signed-in participants read modules after the pre-test (Kiko moment 5) -->
+    <EmptyState
+      v-else-if="status === 'locked'"
+      mood="ready"
+      title="Kerjakan pre-test dulu, ya."
+      description="Materi terbuka setelah pre-test selesai, supaya hasil belajarmu bisa diukur."
+      action-label="Kerjakan pre-test"
+      action-to="/tes/pre"
+    />
 
     <EmptyState
       v-else-if="status === 'not-found'"

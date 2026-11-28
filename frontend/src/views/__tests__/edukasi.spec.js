@@ -113,6 +113,14 @@ describe('ModulView', () => {
     wrapper.unmount()
   })
 
+  it('shows the pre-test lock for signed-in users who have not taken it', async () => {
+    api.getModule.mockRejectedValue({ status: 403, code: 'PRETEST_REQUIRED', message: 'Selesaikan pre-test terlebih dahulu.', errors: {} })
+    const { wrapper } = await mountAt('/edukasi/modul-4', true)
+    expect(wrapper.text()).toContain('Kerjakan pre-test dulu, ya.')
+    expect(wrapper.find('svg[data-mood="ready"]').exists()).toBe(true)
+    wrapper.unmount()
+  })
+
   it('shows a not-found state', async () => {
     api.getModule.mockRejectedValue({ status: 404, message: 'x', errors: {} })
     const { wrapper } = await mountAt('/edukasi/tidak-ada')
