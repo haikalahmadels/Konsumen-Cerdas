@@ -185,6 +185,7 @@ erDiagram
         bigint id PK
         bigint user_id FK
         enum type "pre, post"
+        json question_order "urutan soal yang dibagikan"
         decimal score
         decimal n_gain "hanya post"
         timestamp started_at
@@ -463,6 +464,7 @@ Constraint: `UNIQUE (user_id, edu_module_id)`.
 | id | BIGINT UNSIGNED | PK | |
 | user_id | BIGINT UNSIGNED | FK → users.id, NOT NULL, ON DELETE CASCADE | |
 | type | ENUM('pre','post') | NOT NULL | |
+| question_order | JSON | NOT NULL | Urutan soal dan opsi yang dibagikan, `[{question_id, option_ids: [...]}]`. Ditambahkan 29 November 2026 supaya tes yang dilanjutkan tampil dengan urutan yang sama dan jawaban dicek terhadap soal yang benar-benar dibagikan, walaupun admin mengubah bank soal di tengah tes. |
 | score | DECIMAL(5,2) | NULL | 0–100. NULL sampai tes dikumpulkan |
 | n_gain | DECIMAL(6,4) | NULL | Hanya diisi pada attempt `post` |
 | started_at | TIMESTAMP | NOT NULL | |
