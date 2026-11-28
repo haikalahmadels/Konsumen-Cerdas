@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\AssessmentController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\MasterController;
 use App\Http\Controllers\Api\V1\RiskIndicatorController;
@@ -10,12 +11,15 @@ Route::post('auth/register', [AuthController::class, 'register'])->middleware('t
 Route::get('platforms', [MasterController::class, 'platforms']);
 Route::get('product-categories', [MasterController::class, 'productCategories']);
 Route::get('risk-indicators', [RiskIndicatorController::class, 'index']);
+Route::post('assessments', [AssessmentController::class, 'store'])->middleware('throttle:assessments');
+Route::get('assessments/{assessment:uuid}', [AssessmentController::class, 'show']);
 
 Route::post('auth/login', [AuthController::class, 'login'])->middleware('throttle:login');
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('auth/logout', [AuthController::class, 'logout']);
     Route::get('auth/me', [AuthController::class, 'me']);
+    Route::get('me/assessments', [AssessmentController::class, 'mine']);
 
     // Admin endpoints (docs/API.md §12) are added here by each feature plan.
     Route::prefix('admin')->middleware('role:admin')->group(function () {
