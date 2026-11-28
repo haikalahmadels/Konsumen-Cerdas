@@ -7,7 +7,10 @@ import BaseInput from '@/components/BaseInput.vue'
 import { createOption, deleteOption, updateIndicator, updateOption } from '@/api/adminIndicators'
 import { useToast } from '@/composables/useToast'
 
-const props = defineProps({ indicator: { type: Object, required: true } })
+const props = defineProps({
+  indicator: { type: Object, required: true },
+  modules: { type: Array, default: () => [] }, // { id, title }[] for the recommendation select
+})
 const emit = defineEmits(['changed'])
 const { show } = useToast()
 
@@ -16,6 +19,7 @@ const form = reactive({
   description: props.indicator.description ?? '',
   sort_order: String(props.indicator.sort_order ?? 0),
   is_active: props.indicator.is_active,
+  edu_module_id: props.indicator.edu_module_id ?? '',
 })
 const options = ref(props.indicator.options.map((o) => ({ ...o, risk_value: String(o.risk_value), explanation: o.explanation ?? '', red_flag_key: o.red_flag_key ?? '' })))
 const fresh = () => ({ label: '', risk_value: '', explanation: '', red_flag_key: '' })
@@ -54,7 +58,7 @@ const saveIndicator = () =>
       updateIndicator(props.indicator.id, {
         code: props.indicator.code,
         weight: props.indicator.weight,
-        edu_module_id: props.indicator.edu_module_id,
+        edu_module_id: form.edu_module_id || null,
         question: form.question,
         description: form.description || null,
         sort_order: Number(form.sort_order),
@@ -78,6 +82,14 @@ const err = (key, field) => errors.value[key]?.[field]?.[0] ?? ''
       <BaseInput :id="`q-${indicator.id}`" v-model="form.question" label="Pertanyaan" :error="err('indicator', 'question')" />
       <BaseInput :id="`d-${indicator.id}`" v-model="form.description" label="Petunjuk" :error="err('indicator', 'description')" />
       <BaseInput :id="`s-${indicator.id}`" v-model="form.sort_order" label="Urutan" inputmode="numeric" :error="err('indicator', 'sort_order')" />
+      <div class="flex flex-col gap-1.5">
+        <label :for="`m-${indicator.id}`" class="text-sm font-semibold">Modul yang direkomendasikan</label>
+        <select :id="`m-${indicator.id}`" v-model="form.edu_module_id" class="min-h-11 rounded-md border border-border bg-surface px-3 text-text">
+          <option value="">Tidak ada</option>
+          <option v-for="m in modules" :key="m.id" :value="m.id">{{ m.title }}</option>
+        </select>
+        <p class="text-[13px] text-text-muted">Tampil di hasil Cek Toko kalau jawaban indikator ini bernilai 50 atau lebih.</p>
+      </div>
       <BaseCheckbox :id="`a-${indicator.id}`" v-model="form.is_active">Aktif (tampil di kuesioner)</BaseCheckbox>
       <p class="text-[13px] text-text-muted">Bobot diubah di halaman Bobot AHP supaya totalnya tetap 1.</p>
       <BaseButton type="submit" :loading="busy === 'indicator'" class="self-start">Simpan indikator</BaseButton>

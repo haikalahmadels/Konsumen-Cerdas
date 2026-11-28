@@ -28,6 +28,7 @@ export const router = createRouter({
         links: [
           { to: '/admin/indikator', label: 'Indikator' },
           { to: '/admin/indikator/bobot', label: 'Bobot AHP' },
+          { to: '/admin/modul', label: 'Materi' },
         ],
       },
       meta: { requiresAdmin: true }, // merged into every child's meta, so the guard covers the whole area
@@ -35,6 +36,9 @@ export const router = createRouter({
         { path: '', redirect: '/admin/indikator' },
         { path: 'indikator', name: 'admin-indikator', component: () => import('@/views/admin/IndikatorView.vue'), meta: { title: 'Indikator' } },
         { path: 'indikator/bobot', name: 'admin-bobot', component: () => import('@/views/admin/BobotView.vue'), meta: { title: 'Bobot AHP' } },
+        { path: 'modul', name: 'admin-modul', component: () => import('@/views/admin/ModulAdminView.vue'), meta: { title: 'Materi' } },
+        { path: 'modul/baru', name: 'admin-modul-baru', component: () => import('@/views/admin/ModulFormView.vue'), meta: { title: 'Materi baru' } },
+        { path: 'modul/:id', name: 'admin-modul-edit', component: () => import('@/views/admin/ModulFormView.vue'), meta: { title: 'Ubah materi' } },
       ],
     },
     { path: '/', component: PublicLayout, children: publicChildren },

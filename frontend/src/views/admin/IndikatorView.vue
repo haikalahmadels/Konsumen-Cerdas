@@ -5,10 +5,12 @@ import BaseButton from '@/components/BaseButton.vue'
 import Skeleton from '@/components/Skeleton.vue'
 import IndicatorEditor from './IndicatorEditor.vue'
 import { getAdminIndicators } from '@/api/adminIndicators'
+import { getAdminModules } from '@/api/adminModules'
 import { useToast } from '@/composables/useToast'
 
 const { show } = useToast()
 const indicators = ref([])
+const modules = ref([])
 const weightTotal = ref(1)
 const loading = ref(true)
 const open = ref(new Set()) // keeps cards open after a save re-renders them
@@ -21,9 +23,10 @@ const fmt = (n) => new Intl.NumberFormat('id-ID', { minimumFractionDigits: 4, ma
 
 async function load() {
   try {
-    const res = await getAdminIndicators()
+    const [res, mods] = await Promise.all([getAdminIndicators(), getAdminModules({ per_page: 50 })])
     indicators.value = res.data
     weightTotal.value = res.meta.weight_total
+    modules.value = mods.data.map((m) => ({ id: m.id, title: m.title }))
   } catch (err) {
     show({ type: 'error', message: err?.message ?? 'Indikator gagal dimuat.' })
   } finally {
@@ -61,7 +64,7 @@ onMounted(load)
             </span>
             <ChevronDown :size="18" class="shrink-0" aria-hidden="true" />
           </summary>
-          <div class="pt-4"><IndicatorEditor :indicator="i" @changed="load" /></div>
+          <div class="pt-4"><IndicatorEditor :indicator="i" :modules="modules" @changed="load" /></div>
         </details>
       </li>
     </ul>
