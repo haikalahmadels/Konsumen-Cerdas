@@ -1,10 +1,14 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\MasterController;
 use Illuminate\Support\Facades\Route;
 
 // Mounted at /api/v1 (bootstrap/app.php).
 Route::post('auth/register', [AuthController::class, 'register'])->middleware('throttle:register');
+Route::get('platforms', [MasterController::class, 'platforms']);
+Route::get('product-categories', [MasterController::class, 'productCategories']);
+
 Route::post('auth/login', [AuthController::class, 'login'])->middleware('throttle:login');
 
 Route::middleware('auth:sanctum')->group(function () {
