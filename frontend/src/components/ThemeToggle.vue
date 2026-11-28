@@ -13,7 +13,7 @@ const options = [
 </script>
 
 <template>
-  <div role="radiogroup" aria-label="Tema tampilan" class="inline-flex rounded-md border border-border bg-surface p-1 gap-1">
+  <div role="radiogroup" aria-label="Tema tampilan" class="inline-flex max-w-full flex-wrap gap-1 rounded-md border border-border bg-surface p-1">
     <button
       v-for="o in options"
       :key="o.value"

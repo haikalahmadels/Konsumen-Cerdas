@@ -33,7 +33,7 @@ async function logout() {
     <section class="rounded-lg bg-surface p-6 shadow-card dark:border dark:border-border" aria-labelledby="akun-profil">
       <h2 id="akun-profil" class="sr-only">Profil</h2>
       <p class="text-lg font-bold">{{ auth.user?.name }}</p>
-      <p class="text-text-muted">{{ auth.user?.email }}</p>
+      <p class="break-all text-text-muted">{{ auth.user?.email }}</p>
       <span v-if="auth.isAdmin" class="mt-3 inline-flex items-center gap-1.5 rounded-full bg-surface-muted px-3 py-1 text-xs font-bold text-primary">
         <ShieldCheck :size="14" aria-hidden="true" />Admin
       </span>
