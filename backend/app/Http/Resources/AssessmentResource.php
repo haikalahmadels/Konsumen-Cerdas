@@ -45,15 +45,9 @@ class AssessmentResource extends JsonResource
         ];
     }
 
-    // Derived from the chosen options' flags, so a reopened result shows the same reason as the first response.
+    // Same rule as scoring (RiskScoringService::reasonFor), applied to the chosen options' flags.
     private function overrideReason(Collection $answers): ?string
     {
-        $flags = $answers->map(fn ($a) => $a->option->red_flag_key)->filter()->values();
-
-        return match ($flags->count()) {
-            0 => null,
-            1 => RiskScoringService::OVERRIDE_REASONS[$flags[0]],
-            default => RiskScoringService::OVERRIDE_REASONS['both'],
-        };
+        return app(RiskScoringService::class)->reasonFor($answers->map(fn ($a) => $a->option->red_flag_key)->all());
     }
 }

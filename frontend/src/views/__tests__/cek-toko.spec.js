@@ -1,7 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { createMemoryHistory, createRouter } from 'vue-router'
+import { createRouter, createWebHistory } from 'vue-router'
 
 vi.mock('@/api/riskScorer', () => ({
   getPlatforms: vi.fn(),
@@ -29,13 +29,13 @@ const indicators = [1, 2, 3, 4, 5, 6].map((n) => ({
 
 async function mountAt(query) {
   const router = createRouter({
-    history: createMemoryHistory(),
+    history: createWebHistory(), // real History API (jsdom) so history.state.back is tracked like in a browser
     routes: [
       { path: '/cek-toko', component: CekTokoView },
       { path: '/cek-toko/hasil/:uuid', component: { render: () => null } },
     ],
   })
-  router.push({ path: '/cek-toko', query })
+  router.replace({ path: '/cek-toko', query })
   await router.isReady()
   const wrapper = mount({ template: '<RouterView />' }, { global: { plugins: [router, createPinia()] }, attachTo: document.body })
   await flushPromises()
@@ -43,6 +43,7 @@ async function mountAt(query) {
 }
 
 beforeEach(() => {
+  window.history.replaceState(null, '', '/')
   vi.resetAllMocks()
   reset()
   window.matchMedia = () => ({ matches: true, addEventListener() {}, removeEventListener() {} })
@@ -50,6 +51,12 @@ beforeEach(() => {
   api.getCategories.mockResolvedValue([{ id: 1, name: 'Fashion' }])
   api.getIndicators.mockResolvedValue(indicators)
 })
+
+// jsdom fires popstate for history.back()/forward() on a later task
+const settle = async () => {
+  await new Promise((r) => setTimeout(r, 30))
+  await flushPromises()
+}
 
 const nextButton = (w) => w.findAll('button').find((b) => b.text() === 'Berikutnya')
 
@@ -73,6 +80,30 @@ describe('CekTokoView', () => {
     await nextButton(wrapper).trigger('click')
     await flushPromises()
     expect(router.currentRoute.value.query.langkah).toBe('4')
+    wrapper.unmount()
+  })
+
+  it('"Sebelumnya" steps back through history instead of adding an entry', async () => {
+    const { wrapper, router } = await mountAt({ langkah: 1 })
+    await router.push({ path: '/cek-toko', query: { langkah: 2 } })
+    await flushPromises()
+
+    await wrapper.findAll('button').find((b) => b.text() === 'Sebelumnya').trigger('click')
+    await settle()
+    expect(router.currentRoute.value.query.langkah).toBe('1')
+
+    router.forward() // a real step back leaves step 2 ahead in history
+    await settle()
+    expect(router.currentRoute.value.query.langkah).toBe('2')
+    wrapper.unmount()
+  })
+
+  it('"Sebelumnya" on a deep-linked step replaces instead of pushing', async () => {
+    const { wrapper, router } = await mountAt({ langkah: 3 })
+    await wrapper.findAll('button').find((b) => b.text() === 'Sebelumnya').trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.query.langkah).toBe('2')
+    expect(router.options.history.state.back).toBeNull()
     wrapper.unmount()
   })
 

@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import * as api from '@/api/auth'
 import { getToken, setToken } from '@/api/client'
+import { useCekTokoDraft } from '@/composables/useCekTokoDraft'
 
 export const useAuthStore = defineStore('auth', () => {
   const user = ref(null)
@@ -14,6 +15,7 @@ export const useAuthStore = defineStore('auth', () => {
   function clear() {
     user.value = null
     setToken(null)
+    useCekTokoDraft().reset() // shared campus PCs: the next person must not see this user's half-filled answers
   }
 
   async function init() {

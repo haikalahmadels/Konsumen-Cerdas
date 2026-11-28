@@ -111,3 +111,13 @@ it('rate limits assessments to 30 per minute per IP', function () {
     }
     $this->postJson('/api/v1/assessments', apiExampleBody())->assertStatus(429);
 });
+
+it('gives a reopened result the same reason as the scoring rule when one flag is tagged twice', function () {
+    RiskIndicator::where('code', 'I3')->first()->options()->where('label', 'Bervariasi dan ada foto asli')->update(['red_flag_key' => 'personal_account']);
+    $body = apiExampleBody();
+    $body['answers'][5] = opt('I6', 'Tidak ada'); // flags now: I3 + I4, both personal_account; score 25
+
+    $res = $this->postJson('/api/v1/assessments', $body)->assertCreated();
+    expect($res->json('data.risk_level'))->toBe('sedang')
+        ->and($res->json('data.override_reason'))->toBe('Penjual meminta transfer ke rekening pribadi, jadi risikonya minimal Sedang.');
+});

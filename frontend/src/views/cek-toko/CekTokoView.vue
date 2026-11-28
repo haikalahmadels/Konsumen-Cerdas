@@ -53,6 +53,14 @@ onMounted(load)
 // Each step is its own history entry, so the browser Back button returns to the previous question.
 const goTo = (s) => router.push({ query: { ...route.query, langkah: s } })
 
+// "Sebelumnya" must behave like browser Back: step back through history, never push a new entry.
+function goBack() {
+  const back = router.options.history.state.back
+  const backStep = back ? Number.parseInt(router.resolve(back).query.langkah ?? '0', 10) : null
+  if (backStep === step.value - 1 && router.resolve(back).path === route.path) router.back()
+  else router.replace({ query: { ...route.query, langkah: step.value - 1 } })
+}
+
 watch(step, async () => {
   await nextTick()
   heading.value?.focus()
@@ -135,7 +143,7 @@ async function submit() {
       </section>
 
       <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-between">
-        <BaseButton v-if="step > 0" variant="secondary" size="lg" type="button" @click="goTo(step - 1)">
+        <BaseButton v-if="step > 0" variant="secondary" size="lg" type="button" @click="goBack">
           <ArrowLeft :size="18" aria-hidden="true" />Sebelumnya
         </BaseButton>
         <span v-else />

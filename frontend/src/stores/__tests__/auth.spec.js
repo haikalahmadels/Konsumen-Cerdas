@@ -78,3 +78,23 @@ describe('session expiry', () => {
     expect(api.logout).not.toHaveBeenCalled()
   })
 })
+
+describe('shared-device privacy', () => {
+  it('logout and expiry wipe the half-filled Cek Toko draft', async () => {
+    const { useCekTokoDraft } = await import('@/composables/useCekTokoDraft')
+    const { draft } = useCekTokoDraft()
+    api.login.mockResolvedValue({ user: rina, token: 't' })
+    api.logout.mockResolvedValue(null)
+    const auth = useAuthStore()
+
+    await auth.login({ email: 'rina@mail.test', password: 'x' })
+    draft.value.store_name = 'Toko Rahasia'
+    await auth.logout()
+    expect(draft.value.store_name).toBe('')
+
+    await auth.login({ email: 'rina@mail.test', password: 'x' })
+    draft.value.store_name = 'Toko Rahasia'
+    auth.expire()
+    expect(draft.value.store_name).toBe('')
+  })
+})

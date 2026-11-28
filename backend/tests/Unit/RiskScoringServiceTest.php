@@ -73,3 +73,14 @@ it('accepts weights summing to 1 within ±0.0001', function () {
 it('rejects weights that do not sum to 1', function () {
     $this->svc->assertWeightsValid([0.15, 0.15, 0.20, 0.25, 0.15, 0.11]);
 })->throws(WeightsSumInvalidException::class);
+
+it('counts distinct flag keys, not flagged answers', function () {
+    $answers = answers([0, 0, 0, 100, 0, 0]);
+    $answers[2]['red_flag_key'] = 'personal_account'; // admin tagged a second option with the same flag
+    $r = $this->svc->score($answers);
+    expect($r['risk_level'])->toBe('sedang')
+        ->and($r['override_reason'])->toBe(RiskScoringService::OVERRIDE_REASONS['personal_account'])
+        ->and($this->svc->reasonFor(['personal_account', 'personal_account']))->toBe(RiskScoringService::OVERRIDE_REASONS['personal_account'])
+        ->and($this->svc->reasonFor(['off_platform', 'personal_account']))->toBe(RiskScoringService::OVERRIDE_REASONS['both'])
+        ->and($this->svc->reasonFor([null]))->toBeNull();
+});

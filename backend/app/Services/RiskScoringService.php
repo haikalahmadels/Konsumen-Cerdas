@@ -27,13 +27,8 @@ class RiskScoringService
         $total = round(array_sum(array_map(fn ($a) => $a['weight'] * $a['risk_value'], $answers)), 2);
         $base = $this->levelFor($total);
 
-        $flags = array_values(array_intersect(['personal_account', 'off_platform'], array_column($answers, 'red_flag_key')));
-        [$floor, $reasonKey] = match (count($flags)) {
-            2 => ['tinggi', 'both'],
-            1 => ['sedang', $flags[0]],
-            default => ['rendah', null],
-        };
-
+        $flags = $this->distinctFlags(array_column($answers, 'red_flag_key'));
+        $floor = ['rendah', 'sedang', 'tinggi'][count($flags)];
         $raised = self::RANK[$floor] > self::RANK[$base];
 
         return [
@@ -41,8 +36,26 @@ class RiskScoringService
             'base_level' => $base,
             'risk_level' => $raised ? $floor : $base,
             'is_overridden' => $raised,
-            'override_reason' => $raised ? self::OVERRIDE_REASONS[$reasonKey] : null,
+            'override_reason' => $raised ? $this->reasonFor($flags) : null,
         ];
+    }
+
+    /** Reason text for the red flags present; shared with AssessmentResource so reopened results match. */
+    public function reasonFor(array $flagKeys): ?string
+    {
+        $flags = $this->distinctFlags($flagKeys);
+
+        return match (count($flags)) {
+            2 => self::OVERRIDE_REASONS['both'],
+            1 => self::OVERRIDE_REASONS[$flags[0]],
+            default => null,
+        };
+    }
+
+    // Distinct known flags: two options tagged with the same flag still count once.
+    private function distinctFlags(array $keys): array
+    {
+        return array_values(array_intersect(['personal_account', 'off_platform'], $keys));
     }
 
     public function levelFor(float $score): string
