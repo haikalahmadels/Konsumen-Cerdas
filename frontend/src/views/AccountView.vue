@@ -34,6 +34,10 @@ async function logout() {
       </span>
     </section>
 
+    <nav aria-label="Menu akun" class="flex flex-col gap-2">
+      <BaseButton variant="secondary" size="lg" block to="/akun/riwayat">Riwayat cek toko</BaseButton>
+    </nav>
+
     <section class="rounded-lg bg-surface p-6 shadow-card dark:border dark:border-border" aria-labelledby="akun-tema">
       <h2 id="akun-tema" class="mb-3 font-bold">Tema tampilan</h2>
       <ThemeToggle />
