@@ -75,3 +75,25 @@ it('soft-deletes a module', function () {
     $this->getJson('/api/v1/modules/langkah-komplain')->assertNotFound();
     expect(EduModule::withTrashed()->find($id)->trashed())->toBeTrue();
 });
+
+it('rejects null numbers and flags with field errors instead of a 500', function (string $field) {
+    $this->actingAs($this->admin, 'sanctum')
+        ->postJson('/api/v1/admin/modules', moduleBody([$field => null]))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors($field);
+})->with(['reading_minutes', 'sort_order', 'is_published']);
+
+it('uses column defaults when optional numbers are omitted', function () {
+    $body = moduleBody();
+    unset($body['reading_minutes'], $body['sort_order'], $body['is_published']);
+    $this->actingAs($this->admin, 'sanctum')->postJson('/api/v1/admin/modules', $body)->assertCreated()
+        ->assertJsonPath('data.reading_minutes', 5)
+        ->assertJsonPath('data.is_published', true);
+});
+
+it('rejects a slug that only a soft-deleted module uses, and uppercase-only slugs', function () {
+    EduModule::where('slug', 'langkah-komplain')->first()->delete();
+    $as = $this->actingAs($this->admin, 'sanctum');
+    $as->postJson('/api/v1/admin/modules', moduleBody(['slug' => 'langkah-komplain']))->assertUnprocessable()->assertJsonValidationErrors('slug');
+    $as->postJson('/api/v1/admin/modules', moduleBody(['slug' => 'HAKKONSUMEN']))->assertUnprocessable()->assertJsonValidationErrors('slug');
+});

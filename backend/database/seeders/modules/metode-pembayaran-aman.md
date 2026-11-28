@@ -4,8 +4,9 @@ Cara membayar menentukan apakah uangmu bisa kembali saat ada masalah. Di dalam s
 
 ## Poin kunci
 
-- **Paling aman:** bayar lewat sistem resmi platform (rekening bersama atau rekber). Dana baru diteruskan ke penjual setelah kamu konfirmasi barang diterima.
-- **Cukup aman:** bayar di tempat (COD), asal kamu memeriksa paket sebelum membayar sesuai aturan platform.
+- **Paling aman:** bayar lewat **sistem pembayaran resmi platform** saat checkout. Dana ditahan platform dan baru diteruskan ke penjual setelah kamu konfirmasi barang diterima.
+- **Hati-hati dengan "rekber" pihak ketiga.** Di media sosial, penjual kadang menyarankan jasa rekening bersama (rekber) milik orang lain. Banyak **rekber palsu** yang ternyata bagian dari penipuan. Rekber bukan pengganti sistem resmi platform.
+- **Cukup aman:** bayar di tempat (COD). Ikuti aturan platform: biasanya kamu membayar kurir dulu sebelum membuka paket. Setelah itu, **rekam video saat membuka paket** dan ajukan pengembalian lewat platform kalau isinya tidak sesuai.
 - **Berisiko:** transfer ke e-wallet atau rekening di luar sistem platform. Perlindungan pembeli dari platform tidak berlaku.
 - **Paling berisiko:** transfer ke **rekening pribadi** penjual, apalagi kalau penjual mengajak **pindah ke WhatsApp atau DM**.
 
@@ -22,6 +23,6 @@ Ada dua red flag sekaligus: **transfer ke rekening pribadi** dan **ajakan transa
 ## Yang bisa kamu lakukan
 
 - Selalu bayar lewat checkout resmi platform. Abaikan diskon "khusus transfer langsung".
-- Cek nomor rekening atau nomor telepon penjual di layanan pengecekan rekening yang dilaporkan, misalnya **cekrekening.id**.
+- Cek apakah nomor rekening penjual pernah dilaporkan terkait penipuan, misalnya lewat **cekrekening.id**.
 - Jangan kirim kode OTP, PIN, atau foto kartu ke siapa pun, termasuk yang mengaku dari platform.
 - Kalau sudah terlanjur transfer, segera simpan semua bukti dan ikuti modul **Langkah Komplain Saat Dirugikan**.

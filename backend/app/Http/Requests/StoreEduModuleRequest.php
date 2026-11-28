@@ -23,9 +23,10 @@ class StoreEduModuleRequest extends FormRequest
             'category' => ['required', Rule::in(EduModule::CATEGORIES)],
             'summary' => ['required', 'string', 'max:255'],
             'content' => ['required', 'string'],
-            'reading_minutes' => ['nullable', 'integer', 'between:1,60'],
-            'sort_order' => ['nullable', 'integer', 'between:0,255'],
-            'is_published' => ['nullable', 'boolean'],
+            // optional, but never null: the columns are NOT NULL with defaults
+            'reading_minutes' => ['sometimes', 'required', 'integer', 'between:1,60'],
+            'sort_order' => ['sometimes', 'required', 'integer', 'between:0,255'],
+            'is_published' => ['sometimes', 'required', 'boolean'],
         ];
     }
 
@@ -43,6 +44,8 @@ class StoreEduModuleRequest extends FormRequest
             'summary.max' => 'Ringkasan maksimal 255 karakter.',
             'content.required' => 'Isi materi wajib diisi.',
             'reading_minutes.*' => 'Waktu baca harus 1 sampai 60 menit.',
+            'sort_order.*' => 'Urutan harus bilangan bulat 0 sampai 255.',
+            'is_published.*' => 'Pilih tampil atau tidak.',
         ];
     }
 }

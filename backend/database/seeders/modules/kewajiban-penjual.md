@@ -7,7 +7,7 @@ Hak konsumen berpasangan dengan kewajiban penjual (dalam undang-undang disebut *
 - **Pasal 7 UU No. 8 Tahun 1999** mengatur kewajiban pelaku usaha, antara lain beritikad baik dan memberi informasi yang benar, jelas, dan jujur.
 - **Pasal 8 UU No. 8 Tahun 1999** melarang pelaku usaha memperdagangkan barang yang tidak sesuai dengan janji, label, keterangan, iklan, atau promosinya.
 - **Pasal 19 UU No. 8 Tahun 1999** mewajibkan pelaku usaha memberi ganti rugi atas kerugian konsumen, berupa pengembalian uang, penggantian barang yang setara, perawatan kesehatan, atau santunan.
-- Menurut Pasal 19, ganti rugi diberikan **paling lambat 7 hari setelah tanggal transaksi**.
+- Menurut Pasal 19, ganti rugi diberikan **dalam tenggang waktu 7 hari setelah tanggal transaksi**. Ini kewajiban penjual, **bukan batas waktu bagimu untuk komplain**. Kalau penjual lewat dari 7 hari, hakmu tidak hangus.
 
 ## Kewajiban penjual yang paling sering dilanggar
 

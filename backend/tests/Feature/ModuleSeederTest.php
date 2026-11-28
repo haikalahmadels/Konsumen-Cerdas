@@ -45,3 +45,29 @@ it('is idempotent', function () {
     $this->seed(DatabaseSeeder::class);
     expect(EduModule::count())->toBe(6);
 });
+
+it('does not present rekber as the safe option and warns about fake ones', function () {
+    $c = EduModule::where('slug', 'metode-pembayaran-aman')->value('content');
+    expect($c)->not->toContain('rekening bersama atau rekber')
+        ->toContain('sistem pembayaran resmi platform')
+        ->toContain('rekber palsu');
+});
+
+it('gives COD advice that matches platform rules', function () {
+    $c = EduModule::where('slug', 'metode-pembayaran-aman')->value('content');
+    expect($c)->not->toContain('memeriksa paket sebelum membayar')
+        ->toContain('rekam video saat membuka paket');
+});
+
+it('does not claim cekrekening.id checks phone numbers', function () {
+    expect(EduModule::where('slug', 'metode-pembayaran-aman')->value('content'))->not->toContain('nomor rekening atau nomor telepon');
+});
+
+it('explains the 7-day rule as the seller duty, not a buyer deadline', function (string $slug) {
+    expect(EduModule::where('slug', $slug)->value('content'))->toContain('bukan batas waktu bagimu untuk komplain');
+})->with(['kewajiban-penjual', 'langkah-komplain']);
+
+it('points to the nearest BPSK and voluntary out-of-court settlement', function () {
+    $c = EduModule::where('slug', 'langkah-komplain')->value('content');
+    expect($c)->not->toContain('di kota atau kabupatenmu')->toContain('BPSK terdekat')->toContain('pilihan sukarela');
+});

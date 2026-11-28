@@ -30,7 +30,8 @@ class EduModuleController extends Controller
 
     public function store(StoreEduModuleRequest $request): JsonResponse
     {
-        return (new AdminModuleResource(EduModule::create($request->validated())))->response()->setStatusCode(201);
+        // refresh() so column defaults (reading_minutes, is_published…) appear in the response
+        return (new AdminModuleResource(EduModule::create($request->validated())->refresh()))->response()->setStatusCode(201);
     }
 
     public function update(StoreEduModuleRequest $request, EduModule $module): AdminModuleResource

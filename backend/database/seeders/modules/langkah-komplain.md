@@ -4,8 +4,8 @@ Kalau kamu sudah dirugikan, jangan panik. Komplain punya urutan. Mulai dari jalu
 
 ## Poin kunci
 
-- Hakmu atas ganti rugi diatur di **Pasal 19 UU No. 8 Tahun 1999**: pengembalian uang, penggantian barang, atau bentuk lain, **paling lambat 7 hari setelah tanggal transaksi**.
-- **Pasal 45 UU No. 8 Tahun 1999**: sengketa konsumen bisa diselesaikan **di pengadilan atau di luar pengadilan**.
+- Hakmu atas ganti rugi diatur di **Pasal 19 UU No. 8 Tahun 1999**: pengembalian uang, penggantian barang, atau bentuk lain, yang wajib diberikan penjual **dalam tenggang waktu 7 hari setelah tanggal transaksi**. Tenggat itu kewajiban penjual, **bukan batas waktu bagimu untuk komplain**.
+- **Pasal 45 UU No. 8 Tahun 1999**: sengketa konsumen bisa diselesaikan **di pengadilan atau di luar pengadilan**, berdasarkan **pilihan sukarela** para pihak yang bersengketa.
 - Penyelesaian di luar pengadilan antara lain lewat **Badan Penyelesaian Sengketa Konsumen (BPSK)**, yang diatur mulai **Pasal 49 UU No. 8 Tahun 1999**.
 - Bukti adalah kunci. Tanpa bukti, komplain sulit diproses di jalur mana pun.
 
@@ -15,7 +15,7 @@ Kalau kamu sudah dirugikan, jangan panik. Komplain punya urutan. Mulai dari jalu
 2. **Hubungi penjual secara tertulis.** Jelaskan masalah, sebutkan tuntutan (uang kembali atau barang pengganti), dan beri batas waktu yang wajar.
 3. **Ajukan komplain di platform.** Pakai fitur "Ajukan pengembalian" atau "Laporkan" sebelum masa garansi transaksi habis. Jalur ini biasanya paling cepat.
 4. **Laporkan ke layanan pengaduan konsumen**, misalnya layanan pengaduan konsumen Kementerian Perdagangan, kalau penjual dan platform tidak menyelesaikan masalah.
-5. **Ajukan ke BPSK** di kota atau kabupatenmu untuk penyelesaian lewat mediasi, konsiliasi, atau arbitrase.
+5. **Ajukan ke BPSK terdekat** untuk penyelesaian lewat mediasi, konsiliasi, atau arbitrase. Tidak semua kota atau kabupaten punya BPSK, jadi cek lokasinya dulu.
 6. **Kalau ada unsur penipuan**, misalnya barang sengaja tidak dikirim dan penjual menghilang, kamu bisa melapor ke kepolisian dengan membawa semua bukti.
 
 ## Contoh kasus
