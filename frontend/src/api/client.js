@@ -45,6 +45,16 @@ client.interceptors.request.use((config) => {
   return config
 })
 
+// Resolves to the API's `data` (or the whole body with `full`), or throws a normalized error.
+export async function call(request, { full = false } = {}) {
+  try {
+    const res = await request
+    return full ? res.data : (res.data?.data ?? null)
+  } catch (err) {
+    throw toApiError(err)
+  }
+}
+
 // Set by main.js: ends the local session when the server says the token is dead.
 let onUnauthorized = () => {}
 export function setUnauthorizedHandler(fn) {

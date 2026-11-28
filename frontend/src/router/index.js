@@ -8,6 +8,7 @@ const publicChildren = [
   { path: 'masuk', name: 'login', component: () => import('@/views/auth/LoginView.vue'), meta: { guestOnly: true, title: 'Masuk' } },
   { path: 'daftar', name: 'register', component: () => import('@/views/auth/RegisterView.vue'), meta: { guestOnly: true, title: 'Daftar' } },
   { path: 'akun', name: 'account', component: () => import('@/views/AccountView.vue'), meta: { requiresAuth: true, title: 'Akun' } },
+  { path: 'cek-toko', name: 'cek-toko', component: () => import('@/views/cek-toko/CekTokoView.vue'), meta: { title: 'Cek Toko' } },
   { path: 'kebijakan-privasi', name: 'privacy', component: () => import('@/views/PrivacyPolicyView.vue'), meta: { title: 'Kebijakan Privasi' } },
   ...(import.meta.env.DEV ? [{ path: 'design', name: 'design', component: () => import('@/views/DesignShowcase.vue') }] : []),
   { path: ':pathMatch(.*)*', name: 'not-found', component: () => import('@/views/NotFoundView.vue') },
