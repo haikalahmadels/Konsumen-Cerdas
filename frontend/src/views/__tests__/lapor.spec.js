@@ -82,6 +82,15 @@ describe('LaporView', () => {
     expect(w.find('a[href="/akun/laporan"]').exists()).toBe(true)
   })
 
+  it('reads an Indonesian decimal comma as the end of the rupiah amount', async () => {
+    api.createReport.mockResolvedValue({ id: 9, status: 'pending', message: 'ok' })
+    const { w } = await mountAt('/lapor')
+    await fill(w, { loss: '350.000,00' })
+    await w.find('form').trigger('submit')
+    await flushPromises()
+    expect(api.createReport).toHaveBeenCalledWith(expect.objectContaining({ loss_amount: 350000 }))
+  })
+
   it('shows the daily-limit message from the server', async () => {
     api.createReport.mockRejectedValue({ status: 429, message: 'Batas 5 laporan per hari tercapai. Coba lagi besok.', errors: {} })
     const { w } = await mountAt('/lapor')

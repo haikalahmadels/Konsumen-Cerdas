@@ -33,7 +33,11 @@ const err = (f) => errors.value[f]?.[0] ?? ''
 const toOptions = (rows) => rows.map((r) => ({ value: r.id, label: r.name }))
 const mode = computed(() => modes.value.find((m) => m.id === form.fraud_mode_id))
 const chronoLength = computed(() => form.chronology.trim().length)
-const loss = computed(() => (form.loss.replace(/\D/g, '') === '' ? null : Number(form.loss.replace(/\D/g, ''))))
+// whole rupiah: "Rp 350.000,00" → 350000 (dots group thousands, a comma starts the decimals)
+const loss = computed(() => {
+  const digits = form.loss.split(',')[0].replace(/\D/g, '')
+  return digits === '' ? null : Number(digits)
+})
 
 async function load() {
   status.value = 'loading'
