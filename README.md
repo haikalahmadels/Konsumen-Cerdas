@@ -4,7 +4,7 @@ Sistem informasi edukasi dan penilaian risiko toko online untuk meningkatkan lit
 
 - `backend/`: REST API Laravel 13 (`http://localhost:8000/api/v1`)
 - `frontend/`: SPA Vue 3 + Vite (`http://localhost:5173`)
-- `docs/`: PRD, tech stack, ERD, dokumentasi API, design system, dan rencana implementasi
+- `research/`: skrip AHP dan uji instrumen (lihat `research/README.md`)
 
 ## Yang perlu diinstal (Windows)
 
@@ -51,7 +51,7 @@ cd backend && php artisan test     # Pest, memakai SQLite in-memory (tidak butuh
 cd frontend && npm test            # Vitest
 ```
 
-Wajib lulus sebelum merge ke `dev` (lihat `docs/TECH_STACK.md` §7).
+Wajib lulus sebelum merge ke `dev`.
 
 ## Halaman bantu
 
@@ -59,4 +59,4 @@ Wajib lulus sebelum merge ke `dev` (lihat `docs/TECH_STACK.md` §7).
 
 ## Alur kerja Git
 
-`main` (stabil), `dev` (integrasi), `feature/<kode>-<nama>`. Kerjakan di branch fitur, buka Pull Request ke `dev`, minta review 1 anggota, lalu merge. Detail di `docs/TECH_STACK.md` §7.
+`main` (stabil), `dev` (integrasi), `feature/<kode>-<nama>`. Kerjakan di branch fitur, buka Pull Request ke `dev`, minta review 1 anggota, lalu merge.
