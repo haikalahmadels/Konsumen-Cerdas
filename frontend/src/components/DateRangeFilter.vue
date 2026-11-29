@@ -15,16 +15,27 @@ const emit = defineEmits(['update:modelValue'])
 const PRESETS = [3, 6, 12]
 const iso = isoDate
 const error = ref('')
+const invalid = ref(null) // 'from' | 'to': the field whose change was refused
+const MAX_MONTHS = 24 // same limit as StatsRequest
 
 const preset = computed(() => PRESETS.find((n) => props.modelValue.from === monthsBack(n) && props.modelValue.to === iso(new Date())) ?? null)
 const options = PRESETS.map((n) => ({ value: n, label: `${n} bulan` }))
 
-function emitRange(next) {
-  if (next.from && next.to && next.to < next.from) {
-    error.value = 'Tanggal akhir tidak boleh sebelum tanggal awal.'
+function emitRange(next, field = null, input = null) {
+  const limit = new Date(next.from)
+  limit.setMonth(limit.getMonth() + MAX_MONTHS)
+  const message =
+    next.from && next.to && next.to < next.from
+      ? 'Tanggal akhir tidak boleh sebelum tanggal awal.'
+      : next.from && next.to && new Date(next.to) > limit
+        ? 'Rentang tanggal maksimal 24 bulan.'
+        : ''
+  error.value = message
+  invalid.value = message ? field : null
+  if (message) {
+    if (input) input.value = field === 'from' ? props.modelValue.from : props.modelValue.to // show what is still applied
     return
   }
-  error.value = ''
   emit('update:modelValue', next)
 }
 
@@ -45,8 +56,11 @@ const choosePreset = (n) => emitRange({ ...props.modelValue, from: monthsBack(n)
           type="date"
           :value="modelValue.from"
           :max="modelValue.to"
-          class="min-h-11 rounded-md border border-border bg-surface px-3 text-text"
-          @change="emitRange({ ...modelValue, from: $event.target.value })"
+          :aria-invalid="invalid === 'from' ? 'true' : undefined"
+          :aria-describedby="invalid === 'from' ? 'range-error' : undefined"
+          class="min-h-11 rounded-md border bg-surface px-3 text-text"
+          :class="invalid === 'from' ? 'border-error' : 'border-border'"
+          @change="emitRange({ ...modelValue, from: $event.target.value }, 'from', $event.target)"
         />
       </div>
       <div class="flex flex-col gap-1.5">
@@ -56,11 +70,11 @@ const choosePreset = (n) => emitRange({ ...props.modelValue, from: monthsBack(n)
           type="date"
           :value="modelValue.to"
           :min="modelValue.from"
-          :aria-invalid="error ? 'true' : undefined"
-          :aria-describedby="error ? 'range-error' : undefined"
+          :aria-invalid="invalid === 'to' ? 'true' : undefined"
+          :aria-describedby="invalid === 'to' ? 'range-error' : undefined"
           class="min-h-11 rounded-md border bg-surface px-3 text-text"
-          :class="error ? 'border-error' : 'border-border'"
-          @change="emitRange({ ...modelValue, to: $event.target.value })"
+          :class="invalid === 'to' ? 'border-error' : 'border-border'"
+          @change="emitRange({ ...modelValue, to: $event.target.value }, 'to', $event.target)"
         />
       </div>
     </div>

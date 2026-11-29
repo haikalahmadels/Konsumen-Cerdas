@@ -16,8 +16,8 @@ export function useRangeQuery() {
   const router = useRouter()
   return computed({
     get: () => ({
-      from: route.query.dari ?? monthsBack(6),
-      to: route.query.sampai ?? isoDate(new Date()),
+      from: route.query.dari || monthsBack(6), // || : an emptied date input means "default"
+      to: route.query.sampai || isoDate(new Date()),
       realOnly: route.query.asli === '1',
     }),
     set: (v) => router.push({ query: { dari: v.from, sampai: v.to, ...(v.realOnly ? { asli: '1' } : {}) } }),

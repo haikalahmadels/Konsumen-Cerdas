@@ -22,6 +22,7 @@ const range = useRangeQuery()
 const { isDark } = useTheme()
 const stats = ref(null)
 const error = ref('')
+const retryable = ref(true) // a 422 means the range itself is invalid: retrying the same one cannot help
 let requestId = 0
 
 async function load() {
@@ -31,7 +32,9 @@ async function load() {
     const data = await getStats({ from: range.value.from, to: range.value.to, real_only: range.value.realOnly })
     if (id === requestId) stats.value = data
   } catch (err) {
-    if (id === requestId) error.value = err?.message ?? 'Statistik gagal dimuat.'
+    if (id !== requestId) return
+    error.value = err?.message ?? 'Statistik gagal dimuat.'
+    retryable.value = err?.status !== 422
   }
 }
 watch(range, load, { immediate: true })
@@ -98,7 +101,7 @@ const fraudModes = computed(() => (stats.value?.top_fraud_modes ?? []).map((f) =
 
     <div v-if="error" role="alert" class="flex flex-col items-start gap-3 rounded-lg bg-surface p-4 shadow-card dark:border dark:border-border">
       <p class="font-semibold text-error">{{ error }}</p>
-      <BaseButton variant="secondary" @click="load">Coba lagi</BaseButton>
+      <BaseButton v-if="retryable" variant="secondary" @click="load">Coba lagi</BaseButton>
     </div>
 
     <template v-else-if="!stats">

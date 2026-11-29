@@ -41,6 +41,11 @@ class StatsRequest extends FormRequest
                 return;
             }
             [$from, $to] = $this->range();
+            if ($from->gt($to)) { // after_or_equal is skipped when from is absent and defaulted
+                $validator->errors()->add('to', 'Tanggal akhir tidak boleh sebelum tanggal awal.');
+
+                return;
+            }
             if ($from->copy()->addMonths(self::MAX_MONTHS)->lt($to)) {
                 $validator->errors()->add('from', 'Rentang tanggal maksimal 24 bulan.');
             }
@@ -51,7 +56,7 @@ class StatsRequest extends FormRequest
     public function range(): array
     {
         $to = $this->filled('to') ? Carbon::createFromFormat('Y-m-d', $this->input('to'))->endOfDay() : now()->endOfDay();
-        $from = $this->filled('from') ? Carbon::createFromFormat('Y-m-d', $this->input('from'))->startOfDay() : now()->subMonths(6)->startOfDay();
+        $from = $this->filled('from') ? Carbon::createFromFormat('Y-m-d', $this->input('from'))->startOfDay() : $to->copy()->subMonthsNoOverflow(6)->startOfDay();
 
         return [$from, $to];
     }

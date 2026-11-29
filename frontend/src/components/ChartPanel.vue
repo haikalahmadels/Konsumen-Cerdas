@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, useId } from 'vue'
 import { Table2 } from 'lucide-vue-next'
 
 // Every chart ships with a text alternative and a table of the same numbers (dataviz: colour is never the only channel).
@@ -12,6 +12,7 @@ defineProps({
 })
 
 const showTable = ref(false)
+const tableId = useId()
 </script>
 
 <template>
@@ -23,6 +24,7 @@ const showTable = ref(false)
         type="button"
         class="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-md px-2 text-sm font-semibold text-primary hover:bg-surface-muted"
         :aria-expanded="showTable ? 'true' : 'false'"
+        :aria-controls="tableId"
         @click="showTable = !showTable"
       >
         <Table2 :size="16" aria-hidden="true" />{{ showTable ? 'Sembunyikan tabel' : 'Lihat tabel' }}
@@ -32,7 +34,7 @@ const showTable = ref(false)
     <p v-if="empty" class="py-6 text-center text-sm text-text-muted">Belum ada data untuk rentang ini.</p>
     <template v-else>
       <div role="img" :aria-label="summary"><slot /></div>
-      <div v-if="showTable" class="overflow-x-auto">
+      <div v-if="showTable" :id="tableId" class="overflow-x-auto">
         <table class="w-full text-left text-sm">
           <caption class="sr-only">{{ title }}</caption>
           <thead>

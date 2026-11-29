@@ -110,3 +110,7 @@ it('validates the date range', function (string $query, string $field) {
     'malformed' => ['?from=10-11-2026', 'from'],
     'over 24 months' => ['?from=2024-01-01&to=2026-11-01', 'from'],
 ]);
+
+it('defaults from to six months before an explicit to', function () {
+    expect(stats('?to=2026-03-31')->assertOk()->json('data.period.from'))->toBe('2025-09-30');
+});

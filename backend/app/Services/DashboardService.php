@@ -71,13 +71,13 @@ class DashboardService
     public function adminStats(Carbon $from, Carbon $to): array
     {
         $participants = User::where('role', 'user')->select('id');
-        $attempts = TestAttempt::submitted()
-            ->whereIn('user_id', $participants)
-            ->whereBetween('submitted_at', [$from, $to])
-            ->get(['id', 'user_id', 'type', 'score', 'n_gain']);
+        // Cohort = participants with any test submitted in the range; all their attempts and SUS count, whenever
+        // submitted, so pre and post averages always describe the same people.
+        $cohort = TestAttempt::submitted()->whereIn('user_id', $participants)->whereBetween('submitted_at', [$from, $to])->select('user_id');
+        $attempts = TestAttempt::submitted()->whereIn('user_id', $cohort)->get(['id', 'user_id', 'type', 'score', 'n_gain']);
         [$pre, $post] = [$attempts->where('type', 'pre'), $attempts->where('type', 'post')];
         $gains = $post->pluck('n_gain')->filter(fn ($g) => $g !== null);
-        $sus = SusResponse::whereIn('user_id', $participants)->whereBetween('created_at', [$from, $to])->pluck('sus_score');
+        $sus = SusResponse::whereIn('user_id', $cohort)->pluck('sus_score');
         $avg = fn ($values, int $dp = 2) => $values->count() ? round((float) $values->avg(), $dp) : null;
 
         return [

@@ -49,7 +49,7 @@ class DemoDataSeeder extends Seeder
                     'weight' => $r['indicator']->weight, 'risk_value' => $r['option']->risk_value, 'red_flag_key' => $r['option']->red_flag_key,
                 ])->all());
 
-                $at = now()->subDays(mt_rand(0, $days))->setTime(mt_rand(7, 22), mt_rand(0, 59));
+                $at = now()->subDays(mt_rand(0, $days))->setTime(mt_rand(7, 22), mt_rand(0, 59))->min(now()); // never in the future
                 // uuid set here: DatabaseSeeder runs WithoutModelEvents, so Assessment's creating hook does not fire
                 $assessment = Assessment::forceCreate([
                     'uuid' => (string) Str::uuid(),

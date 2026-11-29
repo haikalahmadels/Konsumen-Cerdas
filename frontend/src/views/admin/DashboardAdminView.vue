@@ -22,6 +22,7 @@ const range = useRangeQuery()
 const { isDark } = useTheme()
 const stats = ref(null)
 const error = ref('')
+const retryable = ref(true) // a 422 means the range itself is invalid: retrying the same one cannot help
 let requestId = 0
 
 async function load() {
@@ -31,7 +32,9 @@ async function load() {
     const data = await getAdminStats({ from: range.value.from, to: range.value.to })
     if (id === requestId) stats.value = data
   } catch (err) {
-    if (id === requestId) error.value = err?.message ?? 'Statistik gagal dimuat.'
+    if (id !== requestId) return
+    error.value = err?.message ?? 'Statistik gagal dimuat.'
+    retryable.value = err?.status !== 422
   }
 }
 watch(range, load, { immediate: true })
@@ -81,14 +84,14 @@ const cell = (v) => (v == null ? '–' : num(v))
   <div class="flex flex-col gap-4">
     <div class="flex flex-col gap-2">
       <h1 class="text-2xl font-extrabold">Dashboard evaluasi</h1>
-      <p class="text-text-muted">Hasil peserta (tanpa akun admin) dalam rentang waktu yang dipilih.</p>
+      <p class="text-text-muted">Peserta (tanpa akun admin) yang mengerjakan tes dalam rentang waktu ini. Skor pre-test dan post-test mereka dihitung lengkap, jadi keduanya membandingkan orang yang sama.</p>
     </div>
 
     <DateRangeFilter v-model="range" :show-real-only="false" />
 
     <div v-if="error" role="alert" class="flex flex-col items-start gap-3 rounded-lg bg-surface p-4 shadow-card dark:border dark:border-border">
       <p class="font-semibold text-error">{{ error }}</p>
-      <BaseButton variant="secondary" @click="load">Coba lagi</BaseButton>
+      <BaseButton v-if="retryable" variant="secondary" @click="load">Coba lagi</BaseButton>
     </div>
 
     <template v-else-if="!stats">

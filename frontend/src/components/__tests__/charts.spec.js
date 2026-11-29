@@ -71,3 +71,15 @@ describe('DateRangeFilter', () => {
     expect(w.emitted('update:modelValue').at(-1)).toEqual([{ ...base, realOnly: true }])
   })
 })
+
+describe('DateRangeFilter limits', () => {
+  it('refuses more than 24 months and marks the changed field', async () => {
+    const w = mount(DateRangeFilter, { props: { modelValue: { from: '2026-05-29', to: '2026-11-29', realOnly: false } } })
+    await w.find('#range-from').setValue('2024-01-01')
+    expect(w.emitted('update:modelValue')).toBeUndefined()
+    expect(w.text()).toContain('Rentang tanggal maksimal 24 bulan.')
+    expect(w.find('#range-from').attributes('aria-invalid')).toBe('true')
+    expect(w.find('#range-to').attributes('aria-invalid')).toBeUndefined()
+    expect(w.find('#range-from').element.value).toBe('2026-05-29')
+  })
+})

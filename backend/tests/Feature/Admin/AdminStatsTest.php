@@ -64,6 +64,19 @@ it('summarises the evaluation for participants only', function () {
     expect($e['by_competency'][0])->toEqual(['competency' => 'toko_berisiko', 'avg_pre' => 46.67, 'avg_post' => 90.0]);
 });
 
+it('compares the same participants: a cohort in range keeps its earlier pre-test', function () {
+    $a = User::factory()->create();
+    Carbon::setTestNow('2026-07-01 10:00:00');
+    evalAttempt($a, 'pre', [], 40.0);
+    Carbon::setTestNow('2026-10-15 10:00:00');
+    evalAttempt($a, 'post', [], 70.0, 0.5);
+    Carbon::setTestNow('2026-11-29 10:00:00');
+
+    $e = $this->actingAs($this->admin, 'sanctum')->getJson('/api/v1/admin/stats?from=2026-09-01&to=2026-11-29')->json('data.evaluation');
+    expect($e['participants']['pretest_done'])->toBe(1)->and($e['participants']['posttest_done'])->toBe(1)
+        ->and($e['avg_pretest'])->toEqual(40.0)->and($e['avg_posttest'])->toEqual(70.0);
+});
+
 it('leaves later-feature panels null', function () {
     $d = $this->actingAs($this->admin, 'sanctum')->getJson('/api/v1/admin/stats')->assertOk()->json('data');
     expect($d['simulation'])->toBeNull()->and($d['moderation'])->toBeNull();
