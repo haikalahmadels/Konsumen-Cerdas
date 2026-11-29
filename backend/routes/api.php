@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\V1\EduModuleController;
 use App\Http\Controllers\Api\V1\MasterController;
 use App\Http\Controllers\Api\V1\ProgressController;
 use App\Http\Controllers\Api\V1\RiskIndicatorController;
+use App\Http\Controllers\Api\V1\StatsController;
 use App\Http\Controllers\Api\V1\SusController;
 use App\Http\Controllers\Api\V1\TestController;
 use Illuminate\Support\Facades\Route;
@@ -18,6 +19,7 @@ Route::get('product-categories', [MasterController::class, 'productCategories'])
 Route::get('risk-indicators', [RiskIndicatorController::class, 'index']);
 Route::post('assessments', [AssessmentController::class, 'store'])->middleware('throttle:assessments');
 Route::get('assessments/{assessment:uuid}', [AssessmentController::class, 'show']);
+Route::get('stats', [StatsController::class, 'public']);
 Route::get('modules', [EduModuleController::class, 'index']);
 Route::get('modules/{slug}', [EduModuleController::class, 'show'])->middleware('pretest.done');
 
