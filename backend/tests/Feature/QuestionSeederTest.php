@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Question;
+use App\Models\QuestionOption;
 use App\Models\TestAttempt;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
@@ -33,4 +34,21 @@ it('allows only one attempt per user and type', function () {
     $make = fn () => TestAttempt::create(['user_id' => $user->id, 'type' => 'pre', 'question_order' => [], 'started_at' => now()]);
     $make();
     expect($make)->toThrow(QueryException::class);
+});
+
+it('gives no length cue: the key is neither usually the longest nor usually the shortest', function () {
+    // rank of the key by length: 1 = shortest … 4 = longest; chance is 18 / 4 = 4.5 per rank
+    $ranks = Question::with('options')->get()->map(function ($q) {
+        $lengths = $q->options->map(fn ($o) => mb_strlen($o->option_text))->sort()->values();
+
+        return $lengths->search(mb_strlen($q->options->firstWhere('is_correct', true)->option_text)) + 1;
+    })->countBy();
+    expect($ranks[1] ?? 0)->toBeLessThanOrEqual(6)
+        ->and($ranks[4] ?? 0)->toBeLessThanOrEqual(6)
+        ->and($ranks[4] ?? 0)->toBeGreaterThanOrEqual(2); // never-longest is a cue too
+});
+
+it('avoids give-away absolute words in distractors', function () {
+    $wrong = QuestionOption::where('is_correct', false)->pluck('option_text')->implode(' | ');
+    expect(mb_strtolower($wrong))->not->toContain('pasti')->not->toContain('selalu');
 });
