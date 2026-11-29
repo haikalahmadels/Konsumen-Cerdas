@@ -40,11 +40,12 @@ function answersFor(array $served, bool $correct = true): array
     ])->all();
 }
 
-// Meets the post-test requirements (3 modules + 1 assessment after the pre-test).
+// Meets the post-test requirements (3 modules + 1 simulation session + 1 assessment after the pre-test).
 function unlockPost(User $user): void
 {
     EduModule::orderBy('sort_order')->take(3)->get()->each(fn ($m) => ModuleProgress::firstOrCreate(['user_id' => $user->id, 'edu_module_id' => $m->id], ['completed_at' => now()]));
     Assessment::create(['user_id' => $user->id, 'platform_id' => Platform::value('id'), 'product_category_id' => ProductCategory::value('id'), 'total_score' => 0, 'risk_level' => 'rendah']);
+    finishSimulation($user);
 }
 
 function startTest(string $type)

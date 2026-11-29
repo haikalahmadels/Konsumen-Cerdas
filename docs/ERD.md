@@ -530,6 +530,7 @@ Constraint: `UNIQUE (test_attempt_id, question_id)`.
 | id | BIGINT UNSIGNED | PK | |
 | review_attempt_id | BIGINT UNSIGNED | FK → review_attempts.id, NOT NULL, ON DELETE CASCADE | |
 | review_case_id | BIGINT UNSIGNED | FK → review_cases.id, NOT NULL | |
+| position | TINYINT UNSIGNED | NOT NULL | Urutan tampil 1–10 dalam sesi, supaya sesi yang dibuka ulang tetap berurutan sama (ditambahkan saat F5) |
 | answer_is_fake | BOOLEAN | NULL | Jawaban pengguna. NULL berarti belum dijawab |
 | is_correct | BOOLEAN | NULL | Diisi server |
 

@@ -52,7 +52,7 @@ it('counts only assessments made after the pre-test', function () {
     expect(progress()['assessments_count'])->toBe(1);
 });
 
-it('unlocks the post-test after 3 modules and 1 assessment', function () {
+it('unlocks the post-test after 3 modules, 1 simulation and 1 assessment', function () {
     submitted($this->user, 'pre', at: now()->subHour());
     completeModules($this->user, 2);
     assessmentFor($this->user, now());
@@ -63,9 +63,11 @@ it('unlocks the post-test after 3 modules and 1 assessment', function () {
         ->assertJsonPath('code', 'POSTTEST_LOCKED')
         ->assertJsonPath('requirements.modules_completed', ['current' => 2, 'required' => 3, 'met' => false])
         ->assertJsonPath('requirements.assessments_count.met', true)
-        ->assertJsonMissingPath('requirements.simulation_done');
+        ->assertJsonPath('requirements.simulation_done.met', false);
 
     completeModules($this->user, 3);
+    expect(progress()['next_step'])->toBe('Selesaikan 1 sesi simulasi ulasan untuk membuka post-test.');
+    finishSimulation($this->user);
     expect(progress())->toMatchArray(['posttest_unlocked' => true, 'next_step' => 'Kerjakan post-test.']);
     $this->actingAs($this->user, 'sanctum')->postJson('/api/v1/tests/post/attempts')->assertCreated();
 });
@@ -73,6 +75,7 @@ it('unlocks the post-test after 3 modules and 1 assessment', function () {
 it('asks for an assessment when modules are done', function () {
     submitted($this->user, 'pre');
     completeModules($this->user, 3);
+    finishSimulation($this->user);
     expect(progress()['next_step'])->toBe('Lakukan 1 penilaian toko untuk membuka post-test.');
 });
 
@@ -108,4 +111,14 @@ it('locks module pages for signed-in users until the pre-test', function () {
 it('never locks guests or admins', function () {
     $this->getJson('/api/v1/modules/hak-konsumen-dasar')->assertOk();
     $this->actingAs(User::factory()->admin()->create(), 'sanctum')->getJson('/api/v1/modules/hak-konsumen-dasar')->assertOk();
+});
+
+it('only counts a simulation session finished after the pre-test', function () {
+    finishSimulation($this->user, now()->subDays(2));
+    submitted($this->user, 'pre', at: now()->subDay());
+    completeModules($this->user, 3);
+    assessmentFor($this->user, now());
+    expect(progress())->toMatchArray(['simulation_done' => false, 'posttest_unlocked' => false]);
+    finishSimulation($this->user);
+    expect(progress())->toMatchArray(['simulation_done' => true, 'posttest_unlocked' => true]);
 });
