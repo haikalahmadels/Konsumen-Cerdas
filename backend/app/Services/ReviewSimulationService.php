@@ -35,12 +35,12 @@ class ReviewSimulationService
         });
     }
 
-    public function answer(ReviewAttempt $attempt, int $caseId, bool $answerIsFake): array
+    public function answer(ReviewAttempt $attempt, int $position, bool $answerIsFake): array
     {
-        return DB::transaction(function () use ($attempt, $caseId, $answerIsFake) {
+        return DB::transaction(function () use ($attempt, $position, $answerIsFake) {
             // the row lock serialises double clicks: the second request sees the stored answer and gets 409
             $attempt = ReviewAttempt::whereKey($attempt->id)->lockForUpdate()->firstOrFail();
-            $item = $attempt->items()->where('review_case_id', $caseId)->with('reviewCase')->firstOrFail();
+            $item = $attempt->items()->where('position', $position)->with('reviewCase')->firstOrFail();
             if ($item->answer_is_fake !== null) {
                 throw new ApiException('Ulasan ini sudah dijawab.', 'ITEM_ALREADY_ANSWERED', 409);
             }
@@ -56,7 +56,7 @@ class ReviewSimulationService
             }
 
             return [
-                'review_case_id' => $caseId,
+                'position' => $position,
                 'is_correct' => $correct,
                 ...$this->key($item->reviewCase),
                 'answered_count' => $answered,
@@ -77,7 +77,7 @@ class ReviewSimulationService
             'is_finished' => $attempt->finished_at !== null,
             'started_at' => $attempt->started_at->toIso8601String(),
             'items' => $items->map(fn (ReviewAttemptItem $i) => [
-                ...$this->publicCase($i->reviewCase),
+                ...$this->publicCase($i),
                 'result' => $i->answer_is_fake === null ? null : ['answer_is_fake' => $i->answer_is_fake, 'is_correct' => $i->is_correct, ...$this->key($i->reviewCase)],
             ])->all(),
         ];
@@ -92,11 +92,14 @@ class ReviewSimulationService
         return $data;
     }
 
-    // Shown before answering: no key, masked fictional name.
-    public function publicCase(ReviewCase $c): array
+    // Shown before answering: no key, masked fictional name, and no case id (ids could hint at the answer;
+    // items are addressed by their position in the session instead).
+    public function publicCase(ReviewAttemptItem $item): array
     {
+        $c = $item->reviewCase;
+
         return [
-            'review_case_id' => $c->id,
+            'position' => $item->position,
             'reviewer_name' => $c->maskedName(),
             'product_name' => $c->product_name,
             'rating' => $c->rating,

@@ -10,7 +10,7 @@ import * as api from '@/api/simulation'
 import SimulasiView from '@/views/simulasi/SimulasiView.vue'
 import SesiView from '@/views/simulasi/SesiView.vue'
 
-const card = (id) => ({ review_case_id: id, reviewer_name: 'd***a', product_name: `Produk ${id}`, rating: 5, review_text: `Ulasan nomor ${id}`, posted_label: '2 hari lalu' })
+const card = (id) => ({ position: id, reviewer_name: 'd***a', product_name: `Produk ${id}`, rating: 5, review_text: `Ulasan nomor ${id}`, posted_label: '2 hari lalu' })
 const key = (fake) => ({ is_fake: fake, red_flags: fake ? [{ tag: 'pujian_generik', label: 'Pujian umum tanpa isi' }] : [], explanation: 'Karena alasan tertentu.' })
 const session = (answered = 0, over = {}) => ({
   uuid: 'abc',
@@ -88,16 +88,19 @@ describe('SesiView', () => {
     const buttons = w.findAll('button').filter((b) => ['Asli', 'Palsu'].some((t) => b.text().includes(t)))
     expect(buttons.every((b) => b.attributes('disabled') !== undefined)).toBe(true)
 
-    resolve({ review_case_id: 1, is_correct: false, ...key(false), answered_count: 1, correct_count: 0, is_finished: false })
+    expect(w.find('[role="status"]').exists()).toBe(true) // present before the result, so it is announced
+    resolve({ position: 1, is_correct: false, ...key(false), answered_count: 1, correct_count: 0, is_finished: false })
     await flushPromises()
     const status = w.find('[role="status"]')
-    expect(status.text()).toContain('Belum tepat')
-    expect(status.text()).toContain('Ulasan ini asli')
+    expect(status.text()).toBe('Belum tepat. Ulasan ini asli.')
     expect(w.text()).toContain('Karena alasan tertentu.')
     expect(document.activeElement?.textContent).toContain('Ulasan berikutnya')
 
     await w.findAll('button').find((b) => b.text().includes('Ulasan berikutnya')).trigger('click')
+    await flushPromises()
     expect(w.text()).toContain('Ulasan nomor 2')
+    expect(document.activeElement?.textContent).toBe('Ulasan 2 dari 10')
+    expect(w.find('[role="status"]').text()).toBe('')
   })
 
   it('shows the score, missed red flags and modules when finished', async () => {

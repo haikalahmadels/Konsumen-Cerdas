@@ -14,9 +14,9 @@ function startSession()
     return test()->postJson('/api/v1/review-attempts');
 }
 
-function answer(string $uuid, int $caseId, $fake)
+function answer(string $uuid, int $position, $fake)
 {
-    return test()->postJson("/api/v1/review-attempts/{$uuid}/answers", ['review_case_id' => $caseId, 'answer_is_fake' => $fake]);
+    return test()->postJson("/api/v1/review-attempts/{$uuid}/answers", ['position' => $position, 'answer_is_fake' => $fake]);
 }
 
 // Answers every item: correctly, except the cases listed in $wrong.
@@ -24,7 +24,7 @@ function playAll(string $uuid, array $wrong = []): void
 {
     foreach (ReviewAttempt::where('uuid', $uuid)->first()->items()->with('reviewCase')->get() as $item) {
         $truth = $item->reviewCase->is_fake;
-        answer($uuid, $item->review_case_id, in_array($item->review_case_id, $wrong) ? ! $truth : $truth)->assertOk();
+        answer($uuid, $item->position, in_array($item->review_case_id, $wrong) ? ! $truth : $truth)->assertOk();
     }
 }
 
@@ -32,9 +32,10 @@ it('starts a balanced session of 10 without the answer key', function () {
     $res = startSession()->assertCreated();
     $items = $res->json('data.items');
     expect($items)->toHaveCount(10)->and($res->json('data.total_items'))->toBe(10);
-    expect(array_keys($items[0]))->toBe(['review_case_id', 'reviewer_name', 'product_name', 'rating', 'review_text', 'posted_label']);
-    expect($res->getContent())->not->toContain('is_fake')->not->toContain('red_flags')->not->toContain('explanation');
-    expect(ReviewCase::whereIn('id', array_column($items, 'review_case_id'))->where('is_fake', true)->count())->toBe(5);
+    expect(array_keys($items[0]))->toBe(['position', 'reviewer_name', 'product_name', 'rating', 'review_text', 'posted_label']);
+    expect(array_column($items, 'position'))->toBe(range(1, 10));
+    expect($res->getContent())->not->toContain('review_case_id')->not->toContain('is_fake')->not->toContain('red_flags')->not->toContain('explanation');
+    expect(ReviewCase::whereIn('id', ReviewAttempt::first()->items()->pluck('review_case_id'))->where('is_fake', true)->count())->toBe(5);
     expect($items[0]['reviewer_name'])->toMatch('/^.\*\*\*.$/u');
     expect(ReviewAttempt::first()->user_id)->toBeNull();
 });
@@ -52,31 +53,31 @@ it('grades an answer and reveals only that item', function () {
     $item = ReviewAttempt::first()->items()->with('reviewCase')->first();
     $case = $item->reviewCase;
 
-    $res = answer($uuid, $case->id, $case->is_fake)->assertOk();
+    $res = answer($uuid, $item->position, $case->is_fake)->assertOk();
     expect($res->json('data'))->toMatchArray([
-        'review_case_id' => $case->id, 'is_correct' => true, 'is_fake' => $case->is_fake,
+        'position' => $item->position, 'is_correct' => true, 'is_fake' => $case->is_fake,
         'explanation' => $case->explanation, 'answered_count' => 1, 'correct_count' => 1, 'is_finished' => false,
     ]);
     expect(array_column($res->json('data.red_flags'), 'tag'))->toBe($case->red_flags ?? []);
 
-    answer($uuid, $case->id, true)->assertStatus(409)->assertJsonPath('code', 'ITEM_ALREADY_ANSWERED');
-    $outside = ReviewCase::whereNotIn('id', ReviewAttempt::first()->items()->pluck('review_case_id'))->value('id');
-    answer($uuid, $outside, true)->assertNotFound();
-    answer('00000000-0000-0000-0000-000000000000', $case->id, true)->assertNotFound();
-    answer($uuid, ReviewAttempt::first()->items()->skip(1)->first()->review_case_id, 'ya')->assertUnprocessable()->assertJsonValidationErrors('answer_is_fake');
+    answer($uuid, $item->position, true)->assertStatus(409)->assertJsonPath('code', 'ITEM_ALREADY_ANSWERED');
+    answer($uuid, 11, true)->assertNotFound();
+    answer('00000000-0000-0000-0000-000000000000', 1, true)->assertNotFound();
+    answer($uuid, 2, 'ya')->assertUnprocessable()->assertJsonValidationErrors('answer_is_fake');
+    answer($uuid, 0, true)->assertUnprocessable()->assertJsonValidationErrors('position');
 });
 
 it('resumes: show lists items, keys only for answered ones', function () {
     $uuid = startSession()->json('data.uuid');
     $first = ReviewAttempt::first()->items()->with('reviewCase')->first();
-    answer($uuid, $first->review_case_id, ! $first->reviewCase->is_fake);
+    answer($uuid, $first->position, ! $first->reviewCase->is_fake);
 
     $d = $this->getJson("/api/v1/review-attempts/{$uuid}")->assertOk()->json('data');
     expect($d)->toMatchArray(['answered_count' => 1, 'correct_count' => 0, 'is_finished' => false])
         ->and($d)->not->toHaveKey('missed_red_flags');
     expect($d['items'][0]['result'])->toMatchArray(['answer_is_fake' => ! $first->reviewCase->is_fake, 'is_correct' => false]);
     expect($d['items'][1]['result'])->toBeNull()
-        ->and(array_keys($d['items'][1]))->toBe(['review_case_id', 'reviewer_name', 'product_name', 'rating', 'review_text', 'posted_label', 'result']);
+        ->and(array_keys($d['items'][1]))->toBe(['position', 'reviewer_name', 'product_name', 'rating', 'review_text', 'posted_label', 'result']);
 });
 
 it('finishes with missed red flags and recommended modules', function () {
@@ -98,8 +99,8 @@ it('finishes with missed red flags and recommended modules', function () {
 it('counts a double click once', function () {
     $uuid = startSession()->json('data.uuid');
     $item = ReviewAttempt::first()->items()->with('reviewCase')->first();
-    answer($uuid, $item->review_case_id, $item->reviewCase->is_fake)->assertOk();
-    answer($uuid, $item->review_case_id, $item->reviewCase->is_fake)->assertStatus(409);
+    answer($uuid, $item->position, $item->reviewCase->is_fake)->assertOk();
+    answer($uuid, $item->position, $item->reviewCase->is_fake)->assertStatus(409);
     expect(ReviewAttempt::first()->correct_count)->toBe(1);
 });
 
@@ -113,5 +114,11 @@ it('still grades a case deactivated mid-session', function () {
     $item = ReviewAttempt::first()->items()->with('reviewCase')->first();
     $item->reviewCase->update(['is_active' => false]);
     $item->reviewCase->delete();
-    answer($uuid, $item->review_case_id, $item->reviewCase->is_fake)->assertOk()->assertJsonPath('data.is_correct', true);
+    answer($uuid, $item->position, $item->reviewCase->is_fake)->assertOk()->assertJsonPath('data.is_correct', true);
+});
+
+it('never shows case ids in public responses', function () {
+    $uuid = startSession()->json('data.uuid');
+    answer($uuid, 1, true);
+    expect($this->getJson("/api/v1/review-attempts/{$uuid}")->getContent())->not->toContain('review_case_id');
 });

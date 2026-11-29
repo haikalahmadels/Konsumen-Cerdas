@@ -22,13 +22,13 @@ class ReviewAttemptController extends Controller
             'uuid' => $attempt->uuid,
             'total_items' => $attempt->total_items,
             'started_at' => $attempt->started_at->toIso8601String(),
-            'items' => $attempt->items->map(fn ($i) => $this->simulation->publicCase($i->reviewCase))->all(),
+            'items' => $attempt->items->map(fn ($i) => $this->simulation->publicCase($i))->all(),
         ]], 201);
     }
 
     public function answer(ReviewAnswerRequest $request, ReviewAttempt $reviewAttempt): JsonResponse
     {
-        return response()->json(['data' => $this->simulation->answer($reviewAttempt, (int) $request->input('review_case_id'), $request->boolean('answer_is_fake'))]);
+        return response()->json(['data' => $this->simulation->answer($reviewAttempt, (int) $request->input('position'), $request->boolean('answer_is_fake'))]);
     }
 
     public function show(ReviewAttempt $reviewAttempt): JsonResponse

@@ -49,7 +49,9 @@ class ReviewCaseController extends Controller
         // Answered cases are part of past sessions' results: only is_active and the explanation may change.
         if ($reviewCase->items()->whereNotNull('answer_is_fake')->exists()) {
             $sent = $this->fields($request);
-            $changed = collect(self::MEANING)->contains(fn ($f) => ($sent[$f] ?? null) != $reviewCase->{$f});
+            // red flags compare as a set: reordering the same tags is not a change
+            $norm = fn ($v) => is_array($v) ? collect($v)->sort()->values()->all() : $v;
+            $changed = collect(self::MEANING)->contains(fn ($f) => $norm($sent[$f] ?? null) != $norm($reviewCase->{$f}));
             if ($changed) {
                 throw new ApiException('Ulasan ini sudah dijawab peserta. Nonaktifkan ulasan ini lalu buat ulasan baru.', 'REVIEW_CASE_IN_USE', 409);
             }

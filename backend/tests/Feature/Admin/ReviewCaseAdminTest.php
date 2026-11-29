@@ -55,6 +55,7 @@ it('freezes a case once it has been answered', function () {
     asAdmin()->putJson("/api/v1/admin/review-cases/{$case->id}", $body(['review_text' => 'Teks baru']))
         ->assertStatus(409)->assertJsonPath('code', 'REVIEW_CASE_IN_USE');
     asAdmin()->putJson("/api/v1/admin/review-cases/{$case->id}", $body(['is_active' => false, 'explanation' => 'Penjelasan baru']))->assertOk();
+    asAdmin()->putJson("/api/v1/admin/review-cases/{$case->id}", $body(['is_active' => false, 'explanation' => 'Penjelasan baru', 'red_flags' => array_reverse($case->red_flags)]))->assertOk();
     expect($case->fresh())->is_active->toBeFalse()->explanation->toBe('Penjelasan baru');
 });
 

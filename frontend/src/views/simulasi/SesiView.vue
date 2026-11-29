@@ -19,6 +19,9 @@ const index = ref(0)
 const pending = ref(false)
 const error = ref('')
 const nextWrap = ref(null)
+const cardHeading = ref(null)
+const announcement = ref('') // lives in an always-present status region, so screen readers read each result
+const notice = ref('')
 
 async function load() {
   status.value = 'loading'
@@ -41,24 +44,34 @@ async function answer(isFake) {
   pending.value = true
   error.value = ''
   try {
-    const res = await answerReview(uuid, item.value.review_case_id, isFake)
+    const res = await answerReview(uuid, item.value.position, isFake)
     item.value.result = { answer_is_fake: isFake, is_correct: res.is_correct, is_fake: res.is_fake, red_flags: res.red_flags, explanation: res.explanation }
     session.value.answered_count = res.answered_count
     session.value.correct_count = res.correct_count
     session.value.is_finished = res.is_finished
+    announcement.value = `${res.is_correct ? 'Benar' : 'Belum tepat'}. Ulasan ini ${res.is_fake ? 'palsu' : 'asli'}.`
     await nextTick()
     nextWrap.value?.querySelector('button')?.focus()
   } catch (err) {
-    if (err?.code === 'ITEM_ALREADY_ANSWERED') return load() // answered in another tab: resync
+    if (err?.code === 'ITEM_ALREADY_ANSWERED') {
+      // answered in another tab: resync and say why the review changed
+      await load()
+      notice.value = 'Ulasan tadi sudah dijawab di tab lain, jadi kamu lanjut ke ulasan berikutnya.'
+      return
+    }
     error.value = err?.message ?? 'Jawaban gagal dikirim. Coba lagi.'
   } finally {
     pending.value = false
   }
 }
 
-function next() {
+async function next() {
+  announcement.value = ''
+  notice.value = ''
   if (isLast.value) return load() // the summary (missed flags, modules) comes from the server
   index.value++
+  await nextTick()
+  cardHeading.value?.focus() // the focused "next" button is gone; land keyboard users on the new review
 }
 
 const proud = computed(() => session.value?.correct_count >= 8)
@@ -66,10 +79,14 @@ const proud = computed(() => session.value?.correct_count >= 8)
 
 <template>
   <div class="mx-auto flex w-full max-w-[640px] flex-col gap-4">
+    <p role="status" aria-atomic="true" class="sr-only">{{ announcement }}</p>
     <div v-if="status === 'loading'" class="flex flex-col gap-4"><Skeleton /><Skeleton shape="card" /></div>
 
     <EmptyState v-else-if="status === 'not-found'" mood="confused" title="Sesi tidak ditemukan." description="Tautan sesi ini salah atau sudah tidak berlaku." action-label="Mulai sesi baru" action-to="/simulasi" />
-    <EmptyState v-else-if="status === 'error'" mood="confused" title="Sesi gagal dimuat." description="Periksa koneksi kamu, lalu coba lagi." />
+    <template v-else-if="status === 'error'">
+      <EmptyState mood="confused" title="Sesi gagal dimuat." description="Periksa koneksi kamu, lalu coba lagi." />
+      <BaseButton variant="secondary" class="self-center" @click="load">Coba lagi</BaseButton>
+    </template>
 
     <template v-else-if="status === 'playing'">
       <h1 class="sr-only">Simulasi ulasan palsu</h1>
@@ -78,7 +95,9 @@ const proud = computed(() => session.value?.correct_count >= 8)
         <p class="shrink-0 pb-3 text-sm font-semibold text-text-muted">Benar: {{ session.correct_count }}</p>
       </div>
 
-      <ReviewCard :key="item.review_case_id" :review="item" />
+      <h2 ref="cardHeading" tabindex="-1" class="sr-only">Ulasan {{ index + 1 }} dari {{ session.total_items }}</h2>
+      <p v-if="notice" class="rounded-md bg-surface-muted p-3 text-sm">{{ notice }}</p>
+      <ReviewCard :key="item.position" :review="item" />
 
       <template v-if="!item.result">
         <p class="font-semibold">Menurutmu ulasan ini asli atau palsu?</p>
@@ -94,7 +113,7 @@ const proud = computed(() => session.value?.correct_count >= 8)
       </template>
 
       <template v-else>
-        <section role="status" class="flex flex-col gap-3 rounded-lg bg-surface p-5 shadow-card dark:border dark:border-border">
+        <section class="flex flex-col gap-3 rounded-lg bg-surface p-5 shadow-card dark:border dark:border-border">
           <p class="flex items-center gap-2 text-lg font-bold" :class="item.result.is_correct ? 'text-risk-low' : 'text-risk-high'">
             <component :is="item.result.is_correct ? CircleCheck : CircleX" :size="22" aria-hidden="true" />
             {{ item.result.is_correct ? 'Benar' : 'Belum tepat' }}

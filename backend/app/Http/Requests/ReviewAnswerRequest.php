@@ -14,7 +14,7 @@ class ReviewAnswerRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'review_case_id' => ['required', 'integer'],
+            'position' => ['required', 'integer', 'min:1'],
             'answer_is_fake' => ['required', 'boolean'],
         ];
     }

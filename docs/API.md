@@ -730,11 +730,11 @@ Memulai sesi berisi 10 ulasan acak dari bank yang aktif. **Akses:** Publik+* (li
     "started_at": "2026-11-27T11:00:00+07:00",
     "items": [
       {
-        "review_case_id": 14,
+        "position": 1,
         "reviewer_name": "d***a",
         "product_name": "Earbuds Nirkabel X2",
         "rating": 5,
-        "review_text": "Mantap banget!!! Recommended seller, pokoknya the best, pasti order lagi!!!",
+        "review_text": "Kualitas premium, terbaik di kelasnya, wajib punya! Dijamin tidak akan menyesal!!",
         "posted_label": "2 jam lalu"
       }
     ]
@@ -742,7 +742,7 @@ Memulai sesi berisi 10 ulasan acak dari bank yang aktif. **Akses:** Publik+* (li
 }
 ```
 
-`is_fake`, `red_flags`, dan `explanation` tidak dikirim sebelum item dijawab.
+`is_fake`, `red_flags`, dan `explanation` tidak dikirim sebelum item dijawab. ID ulasan (`review_case_id`) juga tidak pernah dikirim ke browser, karena urutan ID bisa membocorkan jawaban; item dirujuk dengan `position` (1–10) di dalam sesi. *(Diubah saat F5.)*
 
 ### 8.2 `POST /review-attempts/{uuid}/answers`
 
@@ -751,7 +751,7 @@ Menjawab satu ulasan. **Akses:** Publik (cukup memegang UUID).
 **Body**
 
 ```json
-{ "review_case_id": 14, "answer_is_fake": true }
+{ "position": 1, "answer_is_fake": true }
 ```
 
 **Respons 200**
@@ -759,7 +759,7 @@ Menjawab satu ulasan. **Akses:** Publik (cukup memegang UUID).
 ```json
 {
   "data": {
-    "review_case_id": 14,
+    "position": 1,
     "is_correct": true,
     "is_fake": true,
     "red_flags": [
