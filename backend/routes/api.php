@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\V1\EduModuleController;
 use App\Http\Controllers\Api\V1\MasterController;
 use App\Http\Controllers\Api\V1\ProgressController;
 use App\Http\Controllers\Api\V1\RiskIndicatorController;
+use App\Http\Controllers\Api\V1\ReviewAttemptController;
 use App\Http\Controllers\Api\V1\StatsController;
 use App\Http\Controllers\Api\V1\SusController;
 use App\Http\Controllers\Api\V1\TestController;
@@ -22,6 +23,9 @@ Route::get('assessments/{assessment:uuid}', [AssessmentController::class, 'show'
 Route::get('stats', [StatsController::class, 'public'])->middleware('throttle:60,1');
 Route::get('modules', [EduModuleController::class, 'index']);
 Route::get('modules/{slug}', [EduModuleController::class, 'show'])->middleware('pretest.done');
+Route::post('review-attempts', [ReviewAttemptController::class, 'store'])->middleware(['pretest.done', 'throttle:30,1']);
+Route::get('review-attempts/{reviewAttempt:uuid}', [ReviewAttemptController::class, 'show']);
+Route::post('review-attempts/{reviewAttempt:uuid}/answers', [ReviewAttemptController::class, 'answer'])->middleware('throttle:60,1');
 
 Route::post('auth/login', [AuthController::class, 'login'])->middleware('throttle:login');
 

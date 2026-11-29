@@ -762,7 +762,10 @@ Menjawab satu ulasan. **Akses:** Publik (cukup memegang UUID).
     "review_case_id": 14,
     "is_correct": true,
     "is_fake": true,
-    "red_flags": ["pujian_generik", "tanpa_detail_produk", "tanda_seru_berlebihan"],
+    "red_flags": [
+      { "tag": "pujian_generik", "label": "Pujian umum tanpa isi" },
+      { "tag": "tanpa_detail_produk", "label": "Tidak menyebut detail produk" }
+    ],
     "explanation": "Ulasan tidak menyebut satu pun fitur earbuds. Isinya hanya pujian umum yang bisa ditempel di produk apa saja.",
     "answered_count": 1,
     "correct_count": 1,
@@ -773,9 +776,13 @@ Menjawab satu ulasan. **Akses:** Publik (cukup memegang UUID).
 
 **Error:** 404 (UUID tidak ada, atau item bukan bagian dari sesi ini), 409 `ITEM_ALREADY_ANSWERED`, 422.
 
+`red_flags` berisi `tag` dan `label` (kosakata tetap di `App\Support\RedFlags`), supaya frontend tidak perlu menyimpan daftar label sendiri. *(Diubah saat F5.)*
+
 ### 8.3 `GET /review-attempts/{uuid}`
 
 Ringkasan sesi. Setelah `is_finished = true`, respons juga berisi analisis red flag. **Akses:** Publik.
+
+Respons juga berisi `started_at` dan `items` (urutan tetap, kolom sama seperti 8.1 ditambah `result`). `result` bernilai `null` untuk ulasan yang belum dijawab, dan berisi `answer_is_fake`, `is_correct`, `is_fake`, `red_flags`, `explanation` untuk yang sudah dijawab. Dengan ini sesi bisa dilanjutkan setelah halaman dimuat ulang. *(Ditambahkan saat F5.)*
 
 **Respons 200**
 
