@@ -85,6 +85,12 @@ describe('SuratView', () => {
     expect(wrapper.text()).toContain('Langkah 2 dari 4')
   })
 
+  it('starts at step 1 when opened deep in the flow without a template, and does not skip step 2', async () => {
+    const { wrapper, router } = await mountAt({ langkah: 3 })
+    expect(router.currentRoute.value.query.langkah).toBeUndefined()
+    await chooseTemplate(wrapper, router)
+  })
+
   it('renders only the template fields of each step, unknown ones on step 4', async () => {
     const { wrapper, router } = await mountAt()
     await chooseTemplate(wrapper, router)

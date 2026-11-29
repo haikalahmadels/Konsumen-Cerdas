@@ -104,6 +104,8 @@ async function load() {
   try {
     templates.value = await getTemplates()
     if (route.query.draf && auth.isAuthenticated) await loadDraft(route.query.draf)
+    // form data never survives a reload, so a deep step without a template would later skip straight past step 2
+    if (!template.value && route.query.langkah) await router.replace({ query: { ...route.query, langkah: undefined } })
     status.value = 'ready'
   } catch (e) {
     status.value = 'error'
