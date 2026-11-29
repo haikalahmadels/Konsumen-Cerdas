@@ -177,6 +177,10 @@ const fraudModes = computed(() => (stats.value?.top_fraud_modes ?? []).map((f) =
           <BarList :items="fraudModes" :color="theme.single" />
         </ChartPanel>
       </div>
+      <div class="flex flex-col items-start gap-2 rounded-lg bg-surface-muted p-4 sm:flex-row sm:items-center sm:justify-between">
+        <p class="text-sm">Pernah tertipu saat belanja online? Laporkan modusnya supaya orang lain lebih waspada.</p>
+        <BaseButton variant="secondary" to="/lapor">Laporkan penipuan</BaseButton>
+      </div>
     </template>
   </div>
 </template>
