@@ -16,6 +16,7 @@ const publicChildren = [
   { path: 'tes/hasil', name: 'tes-hasil', component: () => import('@/views/tes/HasilTesView.vue'), meta: { requiresAuth: true, title: 'Hasil Tes' } },
   { path: 'tes/:type(pre|post)', name: 'tes', component: () => import('@/views/tes/TesView.vue'), meta: { requiresAuth: true, title: 'Tes' } },
   { path: 'sus', name: 'sus', component: () => import('@/views/tes/SusView.vue'), meta: { requiresAuth: true, title: 'Kuesioner Kepuasan' } },
+  { path: 'statistik', name: 'statistik', component: () => import('@/views/StatistikView.vue'), meta: { title: 'Statistik' } },
   { path: 'kebijakan-privasi', name: 'privacy', component: () => import('@/views/PrivacyPolicyView.vue'), meta: { title: 'Kebijakan Privasi' } },
   ...(import.meta.env.DEV ? [{ path: 'design', name: 'design', component: () => import('@/views/DesignShowcase.vue') }] : []),
   { path: ':pathMatch(.*)*', name: 'not-found', component: () => import('@/views/NotFoundView.vue') },

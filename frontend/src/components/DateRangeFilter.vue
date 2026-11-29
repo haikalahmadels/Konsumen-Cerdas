@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { CircleAlert } from 'lucide-vue-next'
 import BaseCheckbox from './BaseCheckbox.vue'
 import ChipGroup from './ChipGroup.vue'
+import { isoDate, monthsBack } from '@/composables/useRangeQuery'
 
 // One filter row above the charts (dataviz): presets, a custom range, and optionally "real data only".
 const props = defineProps({
@@ -12,12 +13,7 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue'])
 
 const PRESETS = [3, 6, 12]
-const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-const monthsBack = (n) => {
-  const d = new Date()
-  d.setMonth(d.getMonth() - n)
-  return iso(d)
-}
+const iso = isoDate
 const error = ref('')
 
 const preset = computed(() => PRESETS.find((n) => props.modelValue.from === monthsBack(n) && props.modelValue.to === iso(new Date())) ?? null)
