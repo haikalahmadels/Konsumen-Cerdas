@@ -1,5 +1,5 @@
 <script setup>
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import AppLogo from './AppLogo.vue'
 import BaseButton from './BaseButton.vue'
@@ -15,31 +15,58 @@ const links = [
   { to: '/surat-komplain', label: 'Surat Komplain' },
   { to: '/statistik', label: 'Statistik' },
 ]
+const active = computed(() => links.find((l) => route.path.startsWith(l.to))?.to ?? null)
 
 const compact = ref(false)
 const onScroll = () => (compact.value = window.scrollY > 16)
+
+// Sliding pill under the active link: measured from the link itself so labels of any width fit.
+const list = ref(null)
+const pill = ref({ left: 0, width: 0 })
+async function placePill() {
+  await nextTick()
+  const el = list.value?.querySelector(`[data-link="${active.value}"]`)
+  pill.value = el ? { left: el.offsetLeft, width: el.offsetWidth } : { left: 0, width: 0 }
+}
+watch(active, placePill)
 onMounted(() => {
   onScroll()
+  placePill()
+  document.fonts?.ready.then(placePill) // label widths change once Plus Jakarta Sans has loaded
   window.addEventListener('scroll', onScroll, { passive: true })
+  window.addEventListener('resize', placePill)
 })
-onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
+onBeforeUnmount(() => {
+  window.removeEventListener('scroll', onScroll)
+  window.removeEventListener('resize', placePill)
+})
 </script>
 
 <template>
   <header
-    class="fixed inset-x-0 top-0 z-40 hidden border-b border-border bg-surface transition-[height,box-shadow] duration-[var(--dur-base)] md:block"
-    :class="compact ? 'is-compact h-14 shadow-card' : 'h-16'"
+    class="fixed inset-x-0 top-0 z-40 hidden border-b transition-[height,background-color,border-color] duration-[var(--dur-base)] md:block"
+    :class="compact ? 'is-compact h-14 border-border bg-bg/75 backdrop-blur-xl' : 'h-16 border-transparent bg-bg/40 backdrop-blur-md'"
   >
     <div class="mx-auto flex h-full max-w-[1120px] items-center justify-between gap-3 px-4 lg:gap-6 lg:px-8">
       <AppLogo />
       <nav aria-label="Navigasi utama">
-        <ul class="flex items-center text-sm font-semibold lg:gap-1">
+        <ul ref="list" class="relative flex items-center text-sm font-semibold lg:gap-1">
+          <li
+            v-if="active"
+            data-nav-pill
+            :data-for="active"
+            aria-hidden="true"
+            class="pointer-events-none absolute inset-y-1.5 rounded-full border border-primary/30 bg-primary/12 shadow-[0_0_18px_-6px_var(--primary)] transition-[left,width] duration-[var(--dur-enter)] ease-[var(--ease-enter)]"
+            :style="{ left: `${pill.left}px`, width: `${pill.width}px` }"
+          />
+          <!-- no `relative` here: offsetLeft must be measured against the list for the pill -->
           <li v-for="l in links" :key="l.to">
             <RouterLink
               :to="l.to"
-              :aria-current="route.path.startsWith(l.to) ? 'page' : undefined"
-              class="inline-flex min-h-11 items-center whitespace-nowrap rounded-sm px-2 lg:px-3"
-              :class="route.path.startsWith(l.to) ? 'text-primary' : 'text-text-muted hover:text-text'"
+              :data-link="l.to"
+              :aria-current="active === l.to ? 'page' : undefined"
+              class="relative z-10 inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-3 transition-colors duration-[var(--dur-micro)] lg:px-4"
+              :class="active === l.to ? 'text-primary' : 'text-text-muted hover:text-text'"
             >{{ l.label }}</RouterLink>
           </li>
         </ul>

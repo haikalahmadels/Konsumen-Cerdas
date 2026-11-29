@@ -192,3 +192,20 @@
 .prose-kc strong { font-weight: 700; }
 .prose-kc a { color: var(--primary); text-decoration: underline; text-underline-offset: 2px; }
 .prose-kc blockquote { border-radius: var(--radius-md); background: var(--surface-muted); padding: 0.75rem 1rem; font-size: 0.875rem; color: var(--text-muted); }
+
+/* primary button glow (UI Sinematik) */
+.btn-glow { background-image: linear-gradient(135deg, color-mix(in srgb, var(--primary) 80%, white), var(--primary)); box-shadow: 0 0 0 1px rgb(143 211 197 / .35), 0 14px 34px -16px var(--primary); }
+.btn-glow:hover { box-shadow: 0 0 0 1px rgb(143 211 197 / .5), 0 18px 40px -14px var(--primary); }
+:root:not(.dark) .btn-glow { background-image: none; box-shadow: 0 10px 24px -14px var(--primary); }
+
+/* page transition (PublicLayout); calm routes skip it */
+.page-enter-active { transition: opacity 420ms var(--ease-enter), transform 420ms var(--ease-enter); }
+.page-leave-active { transition: opacity 180ms ease-in, transform 180ms ease-in; }
+.page-enter-from { opacity: 0; transform: translateY(14px); }
+.page-leave-to { opacity: 0; transform: translateY(-6px); }
+
+/* toasts spring in from the side */
+.toast-enter-active { transition: opacity 300ms ease-out, transform 520ms cubic-bezier(.34, 1.56, .64, 1); }
+.toast-leave-active { transition: opacity 200ms ease-in, transform 200ms ease-in; }
+.toast-enter-from { opacity: 0; transform: translateX(24px) scale(.96); }
+.toast-leave-to { opacity: 0; transform: translateX(16px); }

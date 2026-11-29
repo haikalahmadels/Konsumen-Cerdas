@@ -83,8 +83,8 @@ export const spotlight = {
 // v-magnetic="0.25": the element leans toward the pointer while it is over it.
 export const magnetic = {
   mounted(el, binding) {
-    if (!finePointer()) return
     const strength = typeof binding.value === 'number' ? binding.value : 0.25
+    if (!finePointer() || strength <= 0) return
     el._magMove = (e) => {
       if (useReducedMotion().value) return
       const r = el.getBoundingClientRect()

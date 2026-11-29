@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { LoaderCircle } from 'lucide-vue-next'
+import { vMagnetic } from '@/directives/motion'
 
 const props = defineProps({
   variant: { type: String, default: 'primary' }, // primary | secondary | ghost
@@ -11,19 +12,20 @@ const props = defineProps({
   block: { type: Boolean, default: false },
   to: { type: String, default: undefined },
   type: { type: String, default: 'button' },
+  magnetic: { type: Boolean, default: false }, // hero calls to action only
 })
 defineEmits(['click'])
 
 const variants = {
-  primary: 'bg-primary text-on-primary hover:brightness-110',
-  secondary: 'border-[1.5px] border-primary text-primary hover:bg-surface-muted',
+  primary: 'btn-glow bg-primary text-on-primary hover:brightness-110',
+  secondary: 'border-[1.5px] border-primary/70 bg-surface/40 text-primary backdrop-blur hover:border-primary hover:bg-surface-muted',
   ghost: 'text-primary hover:bg-surface-muted',
 }
 const sizes = { md: 'min-h-11 px-4 text-sm', lg: 'min-h-12 px-6 text-base' }
 
 const classes = computed(() => [
   'relative inline-flex items-center justify-center gap-2 rounded-md font-bold',
-  'transition-[transform,filter,background-color] duration-[var(--dur-micro)] active:scale-[.96]',
+  'press transition-[filter,background-color,border-color,box-shadow] duration-[var(--dur-micro)]',
   'disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100',
   variants[props.variant] ?? variants.primary,
   sizes[props.size] ?? sizes.md,
@@ -32,10 +34,11 @@ const classes = computed(() => [
 </script>
 
 <template>
-  <RouterLink v-if="to && !disabled && !loading" :to="to" :class="classes"><slot /></RouterLink>
+  <RouterLink v-if="to && !disabled && !loading" v-magnetic="magnetic ? 0.3 : 0" :to="to" :class="classes"><slot /></RouterLink>
   <button
     v-else
     :type="type"
+    v-magnetic="magnetic ? 0.3 : 0"
     :class="classes"
     :disabled="disabled || loading"
     :aria-busy="loading ? 'true' : undefined"
