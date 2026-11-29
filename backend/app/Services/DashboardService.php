@@ -3,6 +3,10 @@
 namespace App\Services;
 
 use App\Models\Assessment;
+use App\Models\Question;
+use App\Models\SusResponse;
+use App\Models\TestAttempt;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -17,6 +21,8 @@ class DashboardService
     ];
 
     private const MIN_CATEGORY_ASSESSMENTS = 3; // fewer is noise
+
+    public function __construct(private TestScoringService $scoring) {}
 
     public function publicStats(Carbon $from, Carbon $to, bool $realOnly): array
     {
@@ -59,6 +65,65 @@ class DashboardService
                 ->all(),
             'contains_seed_data' => ! $realOnly && $base()->where('assessments.is_seed', true)->exists(),
         ];
+    }
+
+    // GET /admin/stats (API.md §12.1). Participants only (role = user), like the F3 CSV export.
+    public function adminStats(Carbon $from, Carbon $to): array
+    {
+        $participants = User::where('role', 'user')->select('id');
+        $attempts = TestAttempt::submitted()
+            ->whereIn('user_id', $participants)
+            ->whereBetween('submitted_at', [$from, $to])
+            ->get(['id', 'user_id', 'type', 'score', 'n_gain']);
+        [$pre, $post] = [$attempts->where('type', 'pre'), $attempts->where('type', 'post')];
+        $gains = $post->pluck('n_gain')->filter(fn ($g) => $g !== null);
+        $sus = SusResponse::whereIn('user_id', $participants)->whereBetween('created_at', [$from, $to])->pluck('sus_score');
+        $avg = fn ($values, int $dp = 2) => $values->count() ? round((float) $values->avg(), $dp) : null;
+
+        return [
+            'evaluation' => [
+                'participants' => [
+                    'registered' => User::where('role', 'user')->where('created_at', '<=', $to)->count(),
+                    'pretest_done' => $pre->count(),
+                    'posttest_done' => $post->count(),
+                    'sus_done' => $sus->count(),
+                ],
+                'avg_pretest' => $avg($pre->pluck('score')),
+                'avg_posttest' => $avg($post->pluck('score')),
+                'avg_n_gain' => $avg($gains, 4), // mean of per-participant gains, not the gain of the means
+                'n_gain_distribution' => collect(['tinggi', 'sedang', 'rendah'])->map(fn ($c) => [
+                    'category' => $c,
+                    'count' => $gains->filter(fn ($g) => $this->scoring->nGainCategory((float) $g) === $c)->count(),
+                ])->all(),
+                'by_competency' => $this->competencyAverages($attempts),
+                'avg_sus' => $avg($sus),
+            ],
+            'simulation' => null, // F5 (review_attempts)
+            'moderation' => null, // F7 (community_reports)
+        ];
+    }
+
+    // Average of each attempt's per-competency score (0–100), split by pre/post.
+    private function competencyAverages($attempts): array
+    {
+        $type = $attempts->pluck('type', 'id');
+        $perAttempt = DB::table('test_answers')
+            ->join('questions', 'questions.id', '=', 'test_answers.question_id') // includes soft-deleted questions
+            ->whereIn('test_answers.test_attempt_id', $attempts->pluck('id'))
+            ->selectRaw('test_answers.test_attempt_id as attempt, questions.competency as competency, sum(case when test_answers.is_correct then 1 else 0 end) as correct, count(*) as total')
+            ->groupBy('test_answers.test_attempt_id', 'questions.competency')
+            ->get();
+
+        return collect(Question::COMPETENCIES)->map(function ($c) use ($perAttempt, $type) {
+            $scores = fn (string $t) => $perAttempt->where('competency', $c)->filter(fn ($r) => $type[$r->attempt] === $t)
+                ->map(fn ($r) => $r->correct / $r->total * 100);
+
+            return [
+                'competency' => $c,
+                'avg_pre' => $scores('pre')->count() ? round($scores('pre')->avg(), 2) : null,
+                'avg_post' => $scores('post')->count() ? round($scores('post')->avg(), 2) : null,
+            ];
+        })->all();
     }
 
     // Months are bucketed in PHP from the stored local timestamps, so SQLite and MySQL agree.

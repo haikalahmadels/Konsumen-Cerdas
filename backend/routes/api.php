@@ -46,5 +46,6 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::apiResource('modules', Admin\EduModuleController::class)->except('show');
         Route::apiResource('questions', Admin\QuestionController::class)->except('show');
         Route::get('exports/evaluation', [Admin\ExportController::class, 'evaluation']);
+        Route::get('stats', [Admin\StatsController::class, 'show']);
     });
 });

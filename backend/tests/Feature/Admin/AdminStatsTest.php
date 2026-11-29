@@ -1,0 +1,75 @@
+<?php
+
+use App\Models\Question;
+use App\Models\SusResponse;
+use App\Models\TestAttempt;
+use App\Models\User;
+use Database\Seeders\QuestionSeeder;
+use Illuminate\Support\Carbon;
+
+beforeEach(function () {
+    $this->seed(QuestionSeeder::class);
+    Carbon::setTestNow('2026-11-29 10:00:00');
+    $this->admin = User::factory()->admin()->create();
+});
+
+afterEach(fn () => Carbon::setTestNow());
+
+// Attempt where the first $correct[competency] questions are right; score/gain given explicitly.
+function evalAttempt(User $user, string $type, array $correct, float $score, ?float $gain = null): void
+{
+    $attempt = TestAttempt::create(['user_id' => $user->id, 'type' => $type, 'question_order' => [], 'score' => $score, 'n_gain' => $gain, 'started_at' => now(), 'submitted_at' => now()]);
+    foreach (Question::COMPETENCIES as $c) {
+        foreach (Question::where('competency', $c)->with('options')->orderBy('id')->get() as $i => $q) {
+            $ok = $i < ($correct[$c] ?? 0);
+            $attempt->answers()->create(['question_id' => $q->id, 'question_option_id' => $q->options->firstWhere('is_correct', $ok)->id, 'is_correct' => $ok]);
+        }
+    }
+}
+
+function sus(User $user, float $score): void
+{
+    SusResponse::create(['user_id' => $user->id, ...array_combine(array_map(fn ($i) => "q{$i}", range(1, 10)), array_fill(0, 10, 3)), 'sus_score' => $score]);
+}
+
+it('summarises the evaluation for participants only', function () {
+    $a = User::factory()->create();
+    evalAttempt($a, 'pre', ['toko_berisiko' => 2, 'ulasan_palsu' => 2, 'hak_konsumen' => 2, 'langkah_komplain' => 2], 50.0);
+    evalAttempt($a, 'post', ['toko_berisiko' => 4, 'ulasan_palsu' => 4, 'hak_konsumen' => 3, 'langkah_komplain' => 3], 80.0, 0.6);
+    sus($a, 80);
+
+    $b = User::factory()->create(); // pre = 100: gain undefined
+    evalAttempt($b, 'pre', ['toko_berisiko' => 5, 'ulasan_palsu' => 5, 'hak_konsumen' => 4, 'langkah_komplain' => 4], 100.0);
+    evalAttempt($b, 'post', ['toko_berisiko' => 5, 'ulasan_palsu' => 5, 'hak_konsumen' => 4, 'langkah_komplain' => 4], 100.0, null);
+    sus($b, 70);
+
+    $c = User::factory()->create(); // pre only
+    evalAttempt($c, 'pre', [], 0.0);
+
+    User::factory()->create(); // registered, nothing done
+
+    evalAttempt($this->admin, 'pre', [], 0.0); // admin dry run: ignored
+    evalAttempt($this->admin, 'post', [], 100.0, 1.0);
+
+    $e = $this->actingAs($this->admin, 'sanctum')->getJson('/api/v1/admin/stats')->assertOk()->json('data.evaluation');
+    expect($e['participants'])->toBe(['registered' => 4, 'pretest_done' => 3, 'posttest_done' => 2, 'sus_done' => 2]);
+    expect($e['avg_pretest'])->toEqual(50.0)   // (50 + 100 + 0) / 3
+        ->and($e['avg_posttest'])->toEqual(90.0)  // (80 + 100) / 2
+        ->and($e['avg_n_gain'])->toEqual(0.6)     // only a's gain; b's is undefined
+        ->and($e['avg_sus'])->toEqual(75.0);
+    expect($e['n_gain_distribution'])->toBe([
+        ['category' => 'tinggi', 'count' => 0], ['category' => 'sedang', 'count' => 1], ['category' => 'rendah', 'count' => 0],
+    ]);
+    // toko_berisiko pre: a 40, b 100, c 0 → 46.67; post: a 80, b 100 → 90
+    expect($e['by_competency'][0])->toEqual(['competency' => 'toko_berisiko', 'avg_pre' => 46.67, 'avg_post' => 90.0]);
+});
+
+it('leaves later-feature panels null', function () {
+    $d = $this->actingAs($this->admin, 'sanctum')->getJson('/api/v1/admin/stats')->assertOk()->json('data');
+    expect($d['simulation'])->toBeNull()->and($d['moderation'])->toBeNull();
+    expect($d['evaluation']['avg_pretest'])->toBeNull()->and($d['evaluation']['avg_n_gain'])->toBeNull();
+});
+
+it('forbids regular users', function () {
+    $this->actingAs(User::factory()->create(), 'sanctum')->getJson('/api/v1/admin/stats')->assertForbidden();
+});
