@@ -74,3 +74,37 @@ it('soft-deletes a question', function () {
     $this->actingAs($this->admin, 'sanctum')->deleteJson("/api/v1/admin/questions/{$q->id}")->assertNoContent();
     expect(Question::withTrashed()->find($q->id)->trashed())->toBeTrue()->and(Question::active()->count())->toBe(17);
 });
+
+it('locks the meaning of a question once participants answered it', function () {
+    $q = Question::with('options')->first();
+    $user = User::factory()->create();
+    $attempt = \App\Models\TestAttempt::create(['user_id' => $user->id, 'type' => 'pre', 'question_order' => [], 'started_at' => now(), 'submitted_at' => now(), 'score' => 0]);
+    $attempt->answers()->create(['question_id' => $q->id, 'question_option_id' => $q->options[0]->id, 'is_correct' => $q->options[0]->is_correct]);
+    $before = $q->options->map->only(['id', 'option_text', 'is_correct'])->all();
+
+    $this->actingAs($this->admin, 'sanctum')->putJson("/api/v1/admin/questions/{$q->id}", questionBody())
+        ->assertStatus(409)->assertJsonPath('code', 'QUESTION_IN_USE');
+    expect(QuestionOption::where('question_id', $q->id)->orderBy('label')->get()->map->only(['id', 'option_text', 'is_correct'])->all())->toBe($before);
+
+    // deactivating stays allowed so admins can retire it and add a new question instead
+    $current = $q->fresh('options');
+    $this->actingAs($this->admin, 'sanctum')->putJson("/api/v1/admin/questions/{$q->id}", [
+        'competency' => $current->competency, 'case_content' => $current->case_content, 'question_text' => $current->question_text,
+        'explanation' => $current->explanation, 'is_active' => false,
+        'options' => $current->options->map(fn ($o) => ['label' => $o->label, 'option_text' => $o->option_text, 'is_correct' => $o->is_correct])->all(),
+    ])->assertOk();
+    expect($q->fresh()->is_active)->toBeFalse();
+});
+
+it('reseeding never rewrites questions that participants already answered', function () {
+    $q = Question::with('options')->first();
+    $user = User::factory()->create();
+    $attempt = \App\Models\TestAttempt::create(['user_id' => $user->id, 'type' => 'pre', 'question_order' => [], 'started_at' => now(), 'submitted_at' => now(), 'score' => 0]);
+    $attempt->answers()->create(['question_id' => $q->id, 'question_option_id' => $q->options[0]->id, 'is_correct' => false]);
+    QuestionOption::whereKey($q->options[0]->id)->update(['option_text' => 'Diubah admin']);
+    $q->update(['is_active' => false]);
+
+    $this->seed(QuestionSeeder::class);
+    expect(QuestionOption::find($q->options[0]->id)->option_text)->toBe('Diubah admin')
+        ->and($q->fresh()->is_active)->toBeFalse();
+});

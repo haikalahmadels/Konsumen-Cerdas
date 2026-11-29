@@ -6,6 +6,7 @@ namespace Database\Seeders;
 
 use App\Models\Question;
 use App\Models\QuestionOption;
+use App\Models\TestAnswer;
 use Illuminate\Database\Seeder;
 
 // Each item: [competency, case_content, question_text, explanation, [A, B, C, D], correct label].
@@ -15,6 +16,10 @@ class QuestionSeeder extends Seeder
     public function run(): void
     {
         foreach ($this->questions() as [$competency, $case, $text, $explanation, $options, $correct]) {
+            $existing = Question::withTrashed()->where('question_text', $text)->where('competency', $competency)->first();
+            if ($existing && TestAnswer::where('question_id', $existing->id)->exists()) {
+                continue; // answered questions are frozen research data: never rewrite, reactivate or restore them
+            }
             $question = Question::withTrashed()->updateOrCreate(
                 ['question_text' => $text, 'competency' => $competency],
                 ['case_content' => $case, 'explanation' => $explanation, 'is_active' => true],

@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Api\V1\Admin;
 
+use App\Exceptions\ApiException;
 use App\Http\Controllers\Controller;
+use App\Models\TestAnswer;
 use App\Http\Requests\StoreQuestionRequest;
 use App\Models\Question;
 use Illuminate\Http\JsonResponse;
@@ -37,7 +39,33 @@ class QuestionController extends Controller
 
     public function update(StoreQuestionRequest $request, Question $question): JsonResponse
     {
+        // Answered questions are frozen research instruments: only is_active and the explanation may change.
+        if (TestAnswer::where('question_id', $question->id)->exists()) {
+            if ($this->changesMeaning($question, $request)) {
+                throw new ApiException(
+                    'Soal ini sudah dijawab peserta. Nonaktifkan soal ini lalu buat soal baru.',
+                    'QUESTION_IN_USE',
+                    409,
+                );
+            }
+            $question->update($request->safe()->only(['is_active', 'explanation']));
+
+            return response()->json(['data' => $this->present($question->load('options'))]);
+        }
+
         return response()->json(['data' => $this->present(DB::transaction(fn () => $this->save($question, $request)))]);
+    }
+
+    private function changesMeaning(Question $question, StoreQuestionRequest $request): bool
+    {
+        $v = $request->validated();
+        $current = $question->options()->get()->mapWithKeys(fn ($o) => [$o->label => [$o->option_text, $o->is_correct]]);
+        $sent = collect($v['options'])->mapWithKeys(fn ($o) => [$o['label'] => [$o['option_text'], filter_var($o['is_correct'], FILTER_VALIDATE_BOOLEAN)]]);
+
+        return $v['competency'] !== $question->competency
+            || ($v['case_content'] ?? null) !== $question->case_content
+            || $v['question_text'] !== $question->question_text
+            || $current->sortKeys()->all() !== $sent->sortKeys()->all();
     }
 
     public function destroy(Question $question): Response

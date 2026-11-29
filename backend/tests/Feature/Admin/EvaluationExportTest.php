@@ -66,3 +66,11 @@ it('leaves N-gain empty when the pre-test was 100 and can include pre-only parti
 it('forbids regular users', function () {
     $this->actingAs(User::factory()->create(), 'sanctum')->get('/api/v1/admin/exports/evaluation')->assertForbidden();
 });
+
+it('leaves admin dry runs out of the research export', function () {
+    $admin = User::factory()->admin()->create();
+    attemptWith($admin, 'pre', [], 0.0);
+    attemptWith($admin, 'post', [], 0.0);
+    [, $rows] = exportCsv('?completed_only=false');
+    expect($rows)->toHaveCount(1); // header only
+});

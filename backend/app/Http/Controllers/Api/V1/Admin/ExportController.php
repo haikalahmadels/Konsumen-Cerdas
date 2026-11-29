@@ -7,6 +7,7 @@ use App\Models\Question;
 use App\Models\SusResponse;
 use App\Models\TestAnswer;
 use App\Models\TestAttempt;
+use App\Models\User;
 use App\Services\TestScoringService;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -23,7 +24,10 @@ class ExportController extends Controller
     public function evaluation(Request $request, TestScoringService $scoring): StreamedResponse
     {
         $completedOnly = filter_var($request->query('completed_only', 'true'), FILTER_VALIDATE_BOOLEAN);
-        $attempts = TestAttempt::submitted()->get()->groupBy('user_id');
+        // participants only: admin dry runs must never reach the research data
+        $attempts = TestAttempt::submitted()
+            ->whereIn('user_id', User::where('role', 'user')->select('id'))
+            ->get()->groupBy('user_id');
         $sus = SusResponse::pluck('sus_score', 'user_id');
         $competency = Question::withTrashed()->pluck('competency', 'id');
         $answers = TestAnswer::whereIn('test_attempt_id', $attempts->flatten()->pluck('id'))->get()->groupBy('test_attempt_id');
