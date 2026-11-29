@@ -7,6 +7,7 @@ import '@fontsource/plus-jakarta-sans/800.css'
 import './assets/main.css'
 import App from './App.vue'
 import { reveal } from './directives/reveal'
+import { magnetic, press, split, spotlight } from './directives/motion'
 import { router } from './router'
 import { useAuthStore } from './stores/auth'
 import { setUnauthorizedHandler } from './api/client'
@@ -27,4 +28,11 @@ setUnauthorizedHandler(() => {
 
 // Resolve the stored session before the router runs its guards (client timeout caps the wait).
 await auth.init()
-app.use(router).directive('reveal', reveal).mount('#app')
+app
+  .use(router)
+  .directive('reveal', reveal)
+  .directive('split', split)
+  .directive('spotlight', spotlight)
+  .directive('magnetic', magnetic)
+  .directive('press', press)
+  .mount('#app')

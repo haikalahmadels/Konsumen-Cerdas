@@ -139,6 +139,48 @@
   .reveal { opacity: 1; transform: none; }
 }
 
+/* v-split (src/directives/motion.js): headline words rise in turn */
+.split .split-word { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; margin-bottom: -.08em; }
+.split .split-word > span { display: inline-block; transform: translateY(105%); transition: transform 700ms var(--ease-enter); transition-delay: calc(var(--i, 0) * 55ms); }
+.split.split-in .split-word > span { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .split .split-word > span { transform: none; }
+}
+
+/* text with the brand gradient; works on split words too */
+.text-glow, .text-glow .split-word > span {
+  background: linear-gradient(90deg, var(--primary), #D8FFF6 45%, var(--accent));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+:root:not(.dark) .text-glow, :root:not(.dark) .text-glow .split-word > span {
+  background-image: linear-gradient(90deg, var(--primary), #2E9C88 50%, #B5651D);
+}
+
+/* v-spotlight: light that follows the pointer */
+.spotlight { position: relative; isolation: isolate; }
+.spotlight::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
+  background: radial-gradient(360px circle at var(--x, 50%) var(--y, 50%), rgb(92 196 176 / .16), transparent 45%);
+  opacity: 0; transition: opacity var(--dur-base);
+}
+@media (hover: hover) and (pointer: fine) {
+  .spotlight:hover::after { opacity: 1; }
+}
+
+/* v-press: squeeze on press, spring back */
+.press { transition: transform 450ms cubic-bezier(.34, 1.56, .64, 1); }
+.press:active { transform: scale(.96); transition-duration: 90ms; }
+
+/* rotating light border for a featured card */
+@property --beam { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.light-border::before {
+  content: ''; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: conic-gradient(from var(--beam), transparent 0 70%, var(--primary) 80%, var(--accent) 88%, transparent 95%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: beam-spin 5s linear infinite;
+}
+@keyframes beam-spin { to { --beam: 360deg; } }
+
 /* Rendered module Markdown (ModulView, admin preview). 68ch measure, 1.75 line height (UI/UX Pro Max). */
 .prose-kc { max-width: 68ch; line-height: 1.75; }
 .prose-kc > * + * { margin-top: 1rem; }
