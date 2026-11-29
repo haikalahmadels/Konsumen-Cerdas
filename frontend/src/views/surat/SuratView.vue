@@ -316,7 +316,11 @@ const textarea = 'min-h-28 w-full rounded-md border border-border bg-surface px-
         </div>
       </form>
 
-      <div v-if="template" class="flex min-w-0 flex-col gap-3 lg:sticky lg:top-24">
+      <!-- holds the preview column before a template is chosen, so choosing one does not shift the form on lg -->
+      <p v-if="!template" class="hidden rounded-lg bg-surface-muted p-5 text-sm text-text-muted lg:block">
+        Pratinjau surat muncul di sini setelah kamu memilih template.
+      </p>
+      <div v-else class="flex min-w-0 flex-col gap-3 lg:sticky lg:top-24">
         <BaseButton variant="secondary" class="lg:hidden" :aria-expanded="showPreview ? 'true' : 'false'" aria-controls="surat-preview" @click="showPreview = !showPreview">
           <component :is="showPreview ? EyeOff : Eye" :size="18" aria-hidden="true" />{{ showPreview ? 'Sembunyikan pratinjau' : 'Lihat pratinjau' }}
         </BaseButton>
