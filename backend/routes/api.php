@@ -62,6 +62,12 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::apiResource('questions', Admin\QuestionController::class)->except('show');
         Route::apiResource('review-cases', Admin\ReviewCaseController::class)->except('show');
         Route::apiResource('complaint-templates', Admin\ComplaintTemplateController::class)->except('show');
+        // platforms, product-categories, fraud-modes (API.md 61–72) share one controller
+        $masters = array_keys(Admin\MasterDataController::RESOURCES);
+        Route::get('{master}', [Admin\MasterDataController::class, 'index'])->whereIn('master', $masters);
+        Route::post('{master}', [Admin\MasterDataController::class, 'store'])->whereIn('master', $masters);
+        Route::put('{master}/{id}', [Admin\MasterDataController::class, 'update'])->whereIn('master', $masters)->whereNumber('id');
+        Route::delete('{master}/{id}', [Admin\MasterDataController::class, 'destroy'])->whereIn('master', $masters)->whereNumber('id');
         Route::get('community-reports', [Admin\ReportModerationController::class, 'index']);
         Route::patch('community-reports/{communityReport}', [Admin\ReportModerationController::class, 'update']);
         Route::get('exports/evaluation', [Admin\ExportController::class, 'evaluation']);
