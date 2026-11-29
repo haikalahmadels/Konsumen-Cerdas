@@ -6,9 +6,9 @@ const MODES = ['light', 'dark', 'system']
 function readStored() {
   try {
     const v = localStorage.getItem(KEY)
-    return MODES.includes(v) ? v : 'system'
+    return MODES.includes(v) ? v : 'dark' // UI Sinematik: dark until the user picks
   } catch {
-    return 'system'
+    return 'dark'
   }
 }
 

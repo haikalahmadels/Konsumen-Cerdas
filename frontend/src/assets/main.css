@@ -40,29 +40,29 @@
 }
 
 .dark {
-  --bg: #0F1E1C;
-  --surface: #16302C;
-  --surface-muted: #1D3B36;
-  --border: #2A4A44;
-  --text: #E3F1EE;
-  --text-muted: #9DB8B3;
+  --bg: #06171A;
+  --surface: #0E2629;
+  --surface-muted: #14323A;
+  --border: #23474A;
+  --text: #E9F6F3;
+  --text-muted: #9BB8B3;
   --primary: #5CC4B0;
-  --on-primary: #0F1E1C;
-  --primary-soft: #3E8F80;
-  --accent: #F4A672;
+  --on-primary: #04211D;
+  --primary-soft: #2E7F72;
+  --accent: #F2A93B;
   --focus: #5CC4B0;
   --error: #E9A3C9;
   --risk-low: #7FD39F;
-  --risk-low-bg: #1D3B36;
+  --risk-low-bg: #14323A;
   --risk-low-shape: #7FD39F;
   --risk-mid: #F2CD6B;
-  --risk-mid-bg: #1D3B36;
+  --risk-mid-bg: #14323A;
   --risk-mid-shape: #F2CD6B;
   --risk-high: #F4A672;
-  --risk-high-bg: #1D3B36;
+  --risk-high-bg: #14323A;
   --risk-high-shape: #F4A672;
-  --shadow-card-value: 0 0 0 transparent;
-  --shadow-raised-value: 0 0 0 transparent;
+  --shadow-card-value: 0 0 0 1px rgb(143 211 197 / .07), 0 18px 40px -24px rgb(0 0 0 / .75);
+  --shadow-raised-value: 0 0 0 1px rgb(143 211 197 / .12), 0 24px 60px -24px rgb(0 0 0 / .85), 0 0 40px -12px rgb(92 196 176 / .25);
   color-scheme: dark;
 }
 

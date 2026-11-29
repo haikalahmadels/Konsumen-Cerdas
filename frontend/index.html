@@ -7,8 +7,8 @@
     <script>
       // Apply the stored theme before the app loads so dark mode never flashes white (mirrors useTheme.js).
       (function () {
-        var m = 'system'
-        try { m = localStorage.getItem('kc-theme') || 'system' } catch (e) {}
+        var m = 'dark'
+        try { m = localStorage.getItem('kc-theme') || 'dark' } catch (e) {}
         var dark = m === 'dark' || (m !== 'light' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
         if (dark) document.documentElement.classList.add('dark')
       })()

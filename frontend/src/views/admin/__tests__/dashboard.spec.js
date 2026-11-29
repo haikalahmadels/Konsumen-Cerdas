@@ -7,6 +7,7 @@ vi.mock('@/api/stats', () => ({ getAdminStats: vi.fn() }))
 vi.mock('vue-chartjs', () => ({ Bar: defineComponent({ name: 'Bar', props: ['data', 'options'], render: () => h('canvas') }) }))
 
 import { getAdminStats } from '@/api/stats'
+import { chartTheme } from '@/design/chartTheme'
 import DashboardAdminView from '@/views/admin/DashboardAdminView.vue'
 
 const comp = (competency, avg_pre, avg_post) => ({ competency, avg_pre, avg_post })
@@ -48,7 +49,7 @@ describe('DashboardAdminView', () => {
     const w = await mountView()
     const bar = w.findComponent({ name: 'Bar' })
     expect(bar.props('data').datasets.map((d) => d.label)).toEqual(['Pre-test', 'Post-test'])
-    expect(bar.props('data').datasets.map((d) => d.backgroundColor)).toEqual(['#257de0', '#f47230'])
+    expect(bar.props('data').datasets.map((d) => d.backgroundColor)).toEqual(chartTheme(document.documentElement.classList.contains('dark')).series)
     const panel = w.findAll('section').find((s) => s.find('h2').text() === 'Rata-rata pre-test vs post-test')
     await panel.find('button').trigger('click')
     expect(panel.findAll('tbody tr')[0].text()).toBe('Toko berisiko48,280,5')

@@ -17,6 +17,13 @@ describe('ThemeToggle', () => {
     expect(document.documentElement.classList.contains('dark')).toBe(true)
   })
 
+  it('starts on "Gelap" when nothing is stored', async () => {
+    const { default: ThemeToggle } = await import('@/components/ThemeToggle.vue')
+    const wrapper = mount(ThemeToggle)
+    const dark = wrapper.findAll('[role="radio"]').find((b) => b.text().includes('Gelap'))
+    expect(dark.attributes('aria-checked')).toBe('true')
+  })
+
   it('compact mode hides labels visually but keeps them for screen readers', async () => {
     const { default: ThemeToggle } = await import('@/components/ThemeToggle.vue')
     const wrapper = mount(ThemeToggle, { props: { compact: true } })

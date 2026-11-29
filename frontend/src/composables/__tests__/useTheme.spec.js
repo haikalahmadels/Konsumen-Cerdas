@@ -45,14 +45,14 @@ describe('useTheme', () => {
     expect(document.documentElement.classList.contains('dark')).toBe(false)
   })
 
-  it('follows the system when nothing is stored', async () => {
-    systemDark = true
+  it('defaults to dark when nothing is stored, even on a light system', async () => {
+    systemDark = false
     const theme = await freshTheme()
-    expect(theme.mode.value).toBe('system')
-    expect(theme.isDark.value).toBe(true)
+    expect(theme.mode.value).toBe('dark')
+    expect(document.documentElement.classList.contains('dark')).toBe(true)
   })
 
-  it('falls back to system when localStorage throws', async () => {
+  it('falls back to dark when localStorage throws', async () => {
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
       throw new Error('blocked')
     })
@@ -60,13 +60,14 @@ describe('useTheme', () => {
       throw new Error('blocked')
     })
     const theme = await freshTheme()
-    expect(theme.mode.value).toBe('system')
+    expect(theme.mode.value).toBe('dark')
     expect(() => theme.setMode('dark')).not.toThrow()
     expect(theme.isDark.value).toBe(true)
   })
 
   it('tracks live system changes while in system mode', async () => {
     const theme = await freshTheme()
+    theme.setMode('system')
     expect(theme.isDark.value).toBe(false)
     systemDark = true
     mediaListeners.forEach((fn) => fn())
