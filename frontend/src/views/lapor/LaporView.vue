@@ -134,13 +134,15 @@ const textarea = 'min-h-36 w-full rounded-md border bg-surface px-3 py-2 text-ba
         <CircleAlert :size="16" class="mt-0.5 shrink-0" aria-hidden="true" />{{ serverError }}
       </p>
 
-      <div id="lapor-platform" tabindex="-1">
-        <p class="mb-2 text-sm font-semibold">Di mana kamu bertransaksi?</p>
-        <OptionGroup v-model="form.platform_id" name="platform" label="Di mana kamu bertransaksi?" :options="toOptions(platforms)" />
-      </div>
-      <div id="lapor-category" tabindex="-1">
-        <p class="mb-2 text-sm font-semibold">Kategori produk</p>
-        <OptionGroup v-model="form.product_category_id" name="category" label="Kategori produk" :options="toOptions(categories)" />
+      <div class="grid gap-6 md:grid-cols-2">
+        <div id="lapor-platform" tabindex="-1">
+          <p class="mb-2 text-sm font-semibold">Di mana kamu bertransaksi?</p>
+          <OptionGroup v-model="form.platform_id" name="platform" label="Di mana kamu bertransaksi?" :options="toOptions(platforms)" />
+        </div>
+        <div id="lapor-category" tabindex="-1">
+          <p class="mb-2 text-sm font-semibold">Kategori produk</p>
+          <OptionGroup v-model="form.product_category_id" name="category" label="Kategori produk" :options="toOptions(categories)" />
+        </div>
       </div>
       <div id="lapor-mode" tabindex="-1">
         <p class="mb-2 text-sm font-semibold">Modus penipuan</p>
