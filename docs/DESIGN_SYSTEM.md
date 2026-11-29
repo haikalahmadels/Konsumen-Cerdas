@@ -102,7 +102,22 @@ Warna kolom "Grafik/gauge" hanya dipakai untuk bentuk (busur, batang), **bukan**
 
 ### 2.4 Warna grafik dashboard (Chart.js)
 
-Distribusi risiko memakai tiga warna grafik di 2.2. Seri lain (tren bulanan, modus) memakai urutan: `--primary`, `#E8B93A`, `#6C8EBF`, `#B07CC6`, `#8FC9BC`. Garis grid memakai `--border`, label memakai `--text-muted`. Nilai warna dibaca dari CSS variable saat grafik dibuat, lalu grafik dirender ulang saat tema berganti.
+Diperbarui 29 November 2026 (F4). Palet lama (`--primary`, `#E8B93A`, `#6C8EBF`, `#B07CC6`, `#8FC9BC`) **gagal** validator dataviz: terlalu terang atau terlalu pucat, dan pasangan ungu–biru hanya ΔE 2,4 untuk buta warna protan. Palet penggantinya diambil dari palet acuan dataviz dan divalidasi terhadap permukaan kita sendiri:
+
+| Slot | Terang (permukaan `#FFFFFF`) | Gelap (permukaan `#16302C`) | Dipakai untuk |
+| --- | --- | --- | --- |
+| 1 | `#257de0` | `#338ced` | Seri tunggal (batang, garis), seri pertama |
+| 2 | `#f47230` | `#e76624` | Seri kedua (mis. penilaian vs laporan, pre vs post) |
+
+Hasil `validate_palette.js`: kedua tema **ALL CHECKS PASS** (CVD ΔE ≥ 26, normal ΔE ≥ 33). Di tema terang, slot 2 hanya 2,88:1 terhadap permukaan, jadi setiap grafik **wajib** punya label teks atau tampilan tabel. Komponen `ChartPanel` selalu menyediakan tabel.
+
+Aturan:
+
+- Satu seri memakai satu warna (slot 1). Warna mengikuti entitas, bukan peringkat.
+- Seri ketiga atau lebih: jalankan validator dulu sebelum menambah slot.
+- Tingkat risiko (Rendah/Sedang/Tinggi) tidak diwarnai di grafik. Ketiga warna risiko gagal cek pembedaan kategorikal, jadi distribusi risiko ditampilkan sebagai batang berlabel `RiskBadge` (ikon + teks), dengan persentase dan jumlah sebagai teks.
+- Garis grid memakai `--border`, label sumbu memakai `--text-muted`, dan tooltip memakai `--surface`/`--text`. Grafik dirender ulang saat tema berganti.
+- Satu sumbu per grafik. Tidak memakai donut atau pie (risiko aksesibilitas tinggi).
 
 ---
 

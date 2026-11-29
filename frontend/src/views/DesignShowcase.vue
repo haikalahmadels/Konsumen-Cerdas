@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue'
-import { Doughnut } from 'vue-chartjs'
-import { ArcElement, Chart as ChartJS, Legend, Tooltip } from 'chart.js'
+import { Bar } from 'vue-chartjs'
+import { BarElement, CategoryScale, Chart as ChartJS, LinearScale, Tooltip } from 'chart.js'
 import { light } from '@/design/tokens'
 import { chartTheme } from '@/design/chartTheme'
 import { useTheme } from '@/composables/useTheme'
@@ -23,7 +23,7 @@ import SeedDataBadge from '@/components/SeedDataBadge.vue'
 import ThemeToggle from '@/components/ThemeToggle.vue'
 import RiskResultDemo from './demo/RiskResultDemo.vue'
 
-ChartJS.register(ArcElement, Tooltip, Legend)
+ChartJS.register(BarElement, CategoryScale, LinearScale, Tooltip)
 
 const { isDark } = useTheme()
 const { show } = useToast()
@@ -50,12 +50,22 @@ const chartData = computed(() => {
   const t = chartTheme(isDark.value)
   return {
     labels: dist.map((d) => d.level),
-    datasets: [{ data: dist.map((d) => d.count), backgroundColor: dist.map((d) => t.risk[d.key]), borderWidth: 0 }],
+    // single series = one hue (dataviz); risk identity comes from the labels, not colour
+    datasets: [{ label: 'Penilaian', data: dist.map((d) => d.count), backgroundColor: t.single, borderRadius: 4, maxBarThickness: 32 }],
   }
 })
 const chartOptions = computed(() => {
   const t = chartTheme(isDark.value)
-  return { plugins: { legend: { labels: { color: t.label, font: t.font } } }, animation: { duration: 400 } }
+  // one series: no legend box (the panel title names it); recessive grid
+  return {
+    indexAxis: 'y',
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { color: t.grid }, ticks: { color: t.label, font: t.font } },
+      y: { grid: { display: false }, ticks: { color: t.label, font: t.font } },
+    },
+    animation: { duration: 400 },
+  }
 })
 </script>
 
@@ -177,7 +187,7 @@ const chartOptions = computed(() => {
     <section v-reveal aria-labelledby="s-chart">
       <h2 id="s-chart" class="mb-3 text-xl font-bold">Grafik</h2>
       <div class="mx-auto max-w-xs">
-        <Doughnut :key="isDark" :data="chartData" :options="chartOptions" aria-hidden="true" />
+        <Bar :key="isDark" :data="chartData" :options="chartOptions" aria-hidden="true" />
       </div>
       <table class="sr-only">
         <caption>Distribusi tingkat risiko</caption>
