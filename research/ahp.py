@@ -104,7 +104,7 @@ def run(path: str) -> None:
 def self_test() -> None:
     # A perfectly consistent matrix built from known weights must give those weights back and CR = 0.
     true = [0.15, 0.15, 0.20, 0.25, 0.15, 0.10]
-    w, lam, ci, cr = weights_and_cr([[a / b for b in true] for a in true])
+    w, lam, _, cr = weights_and_cr([[a / b for b in true] for a in true])
     assert all(abs(x - y) < 1e-9 for x, y in zip(w, true)), w
     assert abs(lam - 6) < 1e-9 and abs(cr) < 1e-9, (lam, cr)
     # Geometric mean of 3 and 1/3 is 1: two opposite experts cancel out.
