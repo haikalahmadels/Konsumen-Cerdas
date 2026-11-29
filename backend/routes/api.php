@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\Admin;
 use App\Http\Controllers\Api\V1\AssessmentController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\CommunityReportController;
 use App\Http\Controllers\Api\V1\ComplaintDraftController;
 use App\Http\Controllers\Api\V1\ComplaintLetterController;
 use App\Http\Controllers\Api\V1\ComplaintTemplateController;
@@ -20,6 +21,7 @@ use Illuminate\Support\Facades\Route;
 Route::post('auth/register', [AuthController::class, 'register'])->middleware('throttle:register');
 Route::get('platforms', [MasterController::class, 'platforms']);
 Route::get('product-categories', [MasterController::class, 'productCategories']);
+Route::get('fraud-modes', [MasterController::class, 'fraudModes']);
 Route::get('risk-indicators', [RiskIndicatorController::class, 'index']);
 Route::post('assessments', [AssessmentController::class, 'store'])->middleware('throttle:assessments');
 Route::get('assessments/{assessment:uuid}', [AssessmentController::class, 'show']);
@@ -46,6 +48,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('test-attempts/{testAttempt}/submit', [TestController::class, 'submit']);
     Route::get('me/test-results', [TestController::class, 'results']);
     Route::apiResource('me/complaint-drafts', ComplaintDraftController::class)->middleware('throttle:60,1');
+    Route::post('community-reports', [CommunityReportController::class, 'store']); // daily limit checked in the controller
+    Route::get('me/community-reports', [CommunityReportController::class, 'mine']);
 
     // Admin endpoints (docs/API.md §12) are added here by each feature plan.
     Route::prefix('admin')->middleware('role:admin')->group(function () {

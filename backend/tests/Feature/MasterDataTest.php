@@ -20,3 +20,12 @@ it('is idempotent', function () {
     expect($this->getJson('/api/v1/platforms')->json('data'))->toHaveCount(4);
     expect($this->getJson('/api/v1/product-categories')->json('data'))->toHaveCount(6);
 });
+
+it('lists the 6 fraud modes with a description, idempotently', function () {
+    $this->seed(MasterSeeder::class);
+    $data = $this->getJson('/api/v1/fraud-modes')->assertOk()->json('data');
+    expect($data)->toHaveCount(6)
+        ->and(array_keys($data[0]))->toBe(['id', 'name', 'description'])
+        ->and(array_column($data, 'name'))->toContain('Barang tidak dikirim', 'Transfer di luar platform', 'Barang palsu/KW')
+        ->and(collect($data)->every(fn ($m) => $m['description'] !== ''))->toBeTrue();
+});

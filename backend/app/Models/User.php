@@ -34,6 +34,11 @@ class User extends Authenticatable
         return $this->hasMany(ComplaintDraft::class);
     }
 
+    public function communityReports(): HasMany
+    {
+        return $this->hasMany(CommunityReport::class);
+    }
+
     public function isAdmin(): bool
     {
         return $this->role === 'admin';
