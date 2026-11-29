@@ -26,6 +26,15 @@ const humanize = (name) => {
   return s.charAt(0).toUpperCase() + s.slice(1)
 }
 
+export const TARGET_LABELS = { penjual: 'Penjual', platform: 'Platform', lembaga: 'Lembaga' }
+
+// Same rule as ComplaintLetterService: {{name}} with name [a-z_]{1,40}, spaces inside the braces allowed.
+export function detectPlaceholders(body) {
+  const names = [...(body ?? '').matchAll(/\{\{([\s\S]*?)\}\}/g)].map((m) => m[1].trim())
+  const unique = (xs) => [...new Set(xs)]
+  return { valid: unique(names.filter((n) => /^[a-z_]{1,40}$/.test(n))), invalid: unique(names.filter((n) => !/^[a-z_]{1,40}$/.test(n))) }
+}
+
 export function fieldFor(name) {
   return FIELDS[name] ?? { label: humanize(name), step: 4, type: 'text', hint: '' }
 }

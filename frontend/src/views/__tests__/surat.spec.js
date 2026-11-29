@@ -24,6 +24,7 @@ const templates = [
 const letter = { subject: 'Komplain Pesanan A1', body: 'Kepada Yth.\nToko A', disclaimer: 'Surat ini adalah template bantu, bukan nasihat hukum.', missing_placeholders: ['kronologi', 'nama_pengirim'] }
 
 let pinia
+const mounted = []
 async function mountAt(query = {}) {
   const router = createRouter({
     history: createWebHistory(),
@@ -35,6 +36,7 @@ async function mountAt(query = {}) {
   router.replace({ path: '/surat-komplain', query })
   await router.isReady()
   const wrapper = mount({ template: '<RouterView />' }, { global: { plugins: [router, pinia] }, attachTo: document.body })
+  mounted.push(wrapper)
   await flushPromises()
   return { wrapper, router }
 }
@@ -60,6 +62,9 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  // a live view from an earlier test would fire its pending preview timer into this test's mock
+  mounted.splice(0).forEach((w) => w.unmount())
+  vi.restoreAllMocks()
   vi.useRealTimers()
   document.body.innerHTML = ''
 })

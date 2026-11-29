@@ -44,6 +44,7 @@ async function logout() {
     <nav aria-label="Menu akun" class="flex flex-col gap-2">
       <BaseButton v-if="progressStore.progress?.pretest_done" variant="secondary" size="lg" block to="/tes/hasil">Hasil tes</BaseButton>
       <BaseButton variant="secondary" size="lg" block to="/akun/riwayat">Riwayat cek toko</BaseButton>
+      <BaseButton variant="secondary" size="lg" block to="/akun/draf-surat">Draf surat</BaseButton>
       <BaseButton v-if="auth.isAdmin" variant="secondary" size="lg" block to="/admin">Panel admin</BaseButton>
     </nav>
 
