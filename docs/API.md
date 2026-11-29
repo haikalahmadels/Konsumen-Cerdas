@@ -911,7 +911,8 @@ Di frontend, panggil endpoint ini dengan Axios `responseType: 'blob'`, lalu buat
   "data": {
     "id": 5,
     "title": "Komplain earbuds November",
-    "complaint_template": { "id": 1, "name": "Komplain barang tidak dikirim ke penjual" },
+    "complaint_template": { "id": 1, "name": "Komplain barang tidak dikirim ke penjual", "target": "penjual", "placeholders": ["nama_pengirim", "..."], "legal_basis": "UU No. 8 Tahun 1999 Pasal 4 huruf h dan Pasal 19" },
+    "template_active": true,
     "form_data": { "nama_pengirim": "Rina Lestari", "...": "..." },
     "created_at": "2026-11-27T11:20:00+07:00",
     "updated_at": "2026-11-27T11:20:00+07:00"
@@ -919,7 +920,9 @@ Di frontend, panggil endpoint ini dengan Axios `responseType: 'blob'`, lalu buat
 }
 ```
 
-**Error:** 403 (draf milik orang lain), 404, 422.
+**Error:** 403 (draf milik orang lain), 404, 422 (termasuk "Batas 50 draf tercapai.").
+
+`form_data` memakai aturan yang sama dengan 9.2. Draf tetap bisa dibuka, diubah, dan diunduh sebagai PDF oleh pemiliknya walaupun template-nya sudah dinonaktifkan atau dihapus admin (`template_active: false`). Untuk 9.2 dan 9.3, template nonaktif hanya diterima dari pengguna login yang punya draf dengan template tersebut.
 
 ---
 

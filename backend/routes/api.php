@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\Admin;
 use App\Http\Controllers\Api\V1\AssessmentController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\ComplaintDraftController;
 use App\Http\Controllers\Api\V1\ComplaintLetterController;
 use App\Http\Controllers\Api\V1\ComplaintTemplateController;
 use App\Http\Controllers\Api\V1\EduModuleController;
@@ -44,6 +45,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('tests/{type}/attempts', [TestController::class, 'start'])->whereIn('type', ['pre', 'post']);
     Route::post('test-attempts/{testAttempt}/submit', [TestController::class, 'submit']);
     Route::get('me/test-results', [TestController::class, 'results']);
+    Route::apiResource('me/complaint-drafts', ComplaintDraftController::class)->middleware('throttle:60,1');
 
     // Admin endpoints (docs/API.md §12) are added here by each feature plan.
     Route::prefix('admin')->middleware('role:admin')->group(function () {
@@ -55,6 +57,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::apiResource('modules', Admin\EduModuleController::class)->except('show');
         Route::apiResource('questions', Admin\QuestionController::class)->except('show');
         Route::apiResource('review-cases', Admin\ReviewCaseController::class)->except('show');
+        Route::apiResource('complaint-templates', Admin\ComplaintTemplateController::class)->except('show');
         Route::get('exports/evaluation', [Admin\ExportController::class, 'evaluation']);
         Route::get('stats', [Admin\StatsController::class, 'show']);
     });
