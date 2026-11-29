@@ -75,3 +75,13 @@ describe('DashboardAdminView simulation panel', () => {
     expect(panel.text()).toContain('9 kali')
   })
 })
+
+describe('DashboardAdminView moderation', () => {
+  it('links to the moderation queue with the pending count', async () => {
+    getAdminStats.mockResolvedValue(fixture({ moderation: { pending_reports: 4 } }))
+    const w = await mountView()
+    const link = w.find('a[href="/admin/laporan"]')
+    expect(link.exists()).toBe(true)
+    expect(link.text()).toContain('4 laporan menunggu')
+  })
+})

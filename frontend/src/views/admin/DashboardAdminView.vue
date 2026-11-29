@@ -1,5 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
+import { RouterLink } from 'vue-router'
+import { ArrowRight } from 'lucide-vue-next'
 import { Bar } from 'vue-chartjs'
 import { BarElement, CategoryScale, Chart as ChartJS, Legend, LinearScale, Tooltip } from 'chart.js'
 import { getAdminStats } from '@/api/stats'
@@ -89,6 +91,15 @@ const simFlags = computed(() => (sim.value?.most_missed_red_flags ?? []).map((f)
       <h1 class="text-2xl font-extrabold">Dashboard evaluasi</h1>
       <p class="text-text-muted">Peserta (tanpa akun admin) yang mengerjakan tes dalam rentang waktu ini. Skor pre-test dan post-test mereka dihitung lengkap, jadi keduanya membandingkan orang yang sama.</p>
     </div>
+
+    <RouterLink
+      v-if="stats?.moderation"
+      to="/admin/laporan"
+      class="flex items-center justify-between gap-3 rounded-lg bg-surface p-4 shadow-card hover:underline dark:border dark:border-border"
+    >
+      <span class="font-semibold">{{ stats.moderation.pending_reports }} laporan menunggu moderasi</span>
+      <ArrowRight :size="18" aria-hidden="true" />
+    </RouterLink>
 
     <DateRangeFilter v-model="range" :show-real-only="false" />
 
