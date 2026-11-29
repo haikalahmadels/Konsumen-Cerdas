@@ -18,6 +18,7 @@ const publicChildren = [
   { path: 'sus', name: 'sus', component: () => import('@/views/tes/SusView.vue'), meta: { requiresAuth: true, title: 'Kuesioner Kepuasan' } },
   { path: 'simulasi', name: 'simulasi', component: () => import('@/views/simulasi/SimulasiView.vue'), meta: { title: 'Simulasi Ulasan' } },
   { path: 'simulasi/:uuid', name: 'simulasi-sesi', component: () => import('@/views/simulasi/SesiView.vue'), meta: { title: 'Simulasi Ulasan' } },
+  { path: 'surat-komplain', name: 'surat-komplain', component: () => import('@/views/surat/SuratView.vue'), meta: { title: 'Surat Komplain' } },
   { path: 'statistik', name: 'statistik', component: () => import('@/views/StatistikView.vue'), meta: { title: 'Statistik' } },
   { path: 'kebijakan-privasi', name: 'privacy', component: () => import('@/views/PrivacyPolicyView.vue'), meta: { title: 'Kebijakan Privasi' } },
   ...(import.meta.env.DEV ? [{ path: 'design', name: 'design', component: () => import('@/views/DesignShowcase.vue') }] : []),
