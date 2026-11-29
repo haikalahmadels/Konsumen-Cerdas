@@ -78,6 +78,9 @@ const compOptions = computed(() => {
 const gains = computed(() => ev.value.n_gain_distribution.map((g) => ({ label: GAIN[g.category], value: g.count, display: `${g.count} peserta` })))
 const gainTotal = computed(() => gains.value.reduce((s, g) => s + g.value, 0))
 const cell = (v) => (v == null ? '–' : num(v))
+
+const sim = computed(() => stats.value?.simulation ?? null) // null until F5's tables exist
+const simFlags = computed(() => (sim.value?.most_missed_red_flags ?? []).map((f) => ({ label: f.label, value: f.missed, display: `${f.missed} kali` })))
 </script>
 
 <template>
@@ -139,6 +142,21 @@ const cell = (v) => (v == null ? '–' : num(v))
           :empty="gainTotal === 0"
         >
           <BarList :items="gains" :max="gainTotal" :color="theme.single" />
+        </ChartPanel>
+
+        <ChartPanel
+          v-if="sim"
+          class="lg:col-span-12"
+          title="Simulasi ulasan"
+          :summary="`${sim.sessions_finished} sesi selesai, akurasi rata-rata ${cell(sim.avg_accuracy)}%. ` + simFlags.map((f) => `${f.label} terlewat ${f.value} kali`).join(', ')"
+          :columns="['Tanda bahaya', 'Terlewat']"
+          :rows="simFlags.map((f) => [f.label, f.value])"
+          :empty="sim.sessions_finished === 0"
+        >
+          <p class="text-sm text-text-muted">
+            {{ sim.sessions_finished }} sesi selesai · akurasi rata-rata {{ cell(sim.avg_accuracy) }}%. Tanda bahaya yang paling sering terlewat peserta:
+          </p>
+          <BarList :items="simFlags" :color="theme.single" />
         </ChartPanel>
       </div>
     </template>

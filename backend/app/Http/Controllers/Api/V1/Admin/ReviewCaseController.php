@@ -6,6 +6,7 @@ use App\Exceptions\ApiException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreReviewCaseRequest;
 use App\Models\ReviewCase;
+use App\Support\RedFlags;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -28,7 +29,11 @@ class ReviewCaseController extends Controller
 
         return response()->json([
             'data' => $page->getCollection()->map(fn ($c) => $this->present($c)),
-            'meta' => ['current_page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'per_page' => $page->perPage(), 'total' => $page->total()],
+            'meta' => [
+                'current_page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'per_page' => $page->perPage(), 'total' => $page->total(),
+                // the form's red-flag choices, so the frontend keeps no second copy of the vocabulary
+                'red_flag_options' => collect(RedFlags::LABELS)->map(fn ($label, $tag) => ['tag' => $tag, 'label' => $label])->values(),
+            ],
         ]);
     }
 

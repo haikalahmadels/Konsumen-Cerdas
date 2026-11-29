@@ -62,3 +62,16 @@ describe('DashboardAdminView', () => {
     expect(w.text()).not.toContain('Moderasi')
   })
 })
+
+describe('DashboardAdminView simulation panel', () => {
+  it('shows sessions, accuracy and the most-missed red flags', async () => {
+    getAdminStats.mockResolvedValue(fixture({
+      simulation: { sessions_finished: 12, avg_accuracy: 68.4, most_missed_red_flags: [{ tag: 'waktu_berdekatan', label: 'Banyak ulasan di waktu berdekatan', missed: 9 }] },
+    }))
+    const w = await mountView()
+    const panel = w.findAll('section').find((s) => s.find('h2').text() === 'Simulasi ulasan')
+    expect(panel.text()).toContain('12 sesi selesai · akurasi rata-rata 68,4%')
+    expect(panel.text()).toContain('Banyak ulasan di waktu berdekatan')
+    expect(panel.text()).toContain('9 kali')
+  })
+})

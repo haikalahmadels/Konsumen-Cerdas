@@ -31,7 +31,9 @@ it('lists cases with the answer key, filter and search, and marks cases in use',
     $res = asAdmin()->getJson('/api/v1/admin/review-cases?is_fake=1&per_page=50')->assertOk();
     expect($res->json('meta.total'))->toBe(15)
         ->and(collect($res->json('data'))->every(fn ($c) => $c['is_fake'] === true))->toBeTrue()
-        ->and(array_keys($res->json('data.0')))->toContain('red_flags', 'explanation', 'in_use');
+        ->and(array_keys($res->json('data.0')))->toContain('red_flags', 'explanation', 'in_use')
+        ->and($res->json('meta.red_flag_options'))->toHaveCount(10)
+        ->and($res->json('meta.red_flag_options.0'))->toBe(['tag' => 'pujian_generik', 'label' => 'Pujian umum tanpa isi']);
     expect(asAdmin()->getJson('/api/v1/admin/review-cases?search=Kipas Angin')->json('meta.total'))->toBe(1);
 });
 
