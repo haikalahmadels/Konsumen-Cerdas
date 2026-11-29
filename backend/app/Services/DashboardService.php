@@ -4,9 +4,12 @@ namespace App\Services;
 
 use App\Models\Assessment;
 use App\Models\Question;
+use App\Models\ReviewAttempt;
+use App\Models\ReviewAttemptItem;
 use App\Models\SusResponse;
 use App\Models\TestAttempt;
 use App\Models\User;
+use App\Support\RedFlags;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -98,8 +101,24 @@ class DashboardService
                 'by_competency' => $this->competencyAverages($attempts),
                 'avg_sus' => $avg($sus),
             ],
-            'simulation' => null, // F5 (review_attempts)
+            'simulation' => $this->simulationStats($participants, $from, $to),
             'moderation' => null, // F7 (community_reports)
+        ];
+    }
+
+    // Finished sessions of participants (no guests, no admins) in the range.
+    private function simulationStats($participants, Carbon $from, Carbon $to): array
+    {
+        $sessions = ReviewAttempt::whereIn('user_id', $participants)->whereNotNull('finished_at')
+            ->whereBetween('finished_at', [$from, $to])->get(['id', 'correct_count', 'total_items']);
+        $missed = ReviewAttemptItem::whereIn('review_attempt_id', $sessions->pluck('id'))->where('is_correct', false)
+            ->with('reviewCase:id,red_flags')->get()
+            ->flatMap(fn ($i) => $i->reviewCase->red_flags ?? [])->countBy()->sortDesc()->take(5);
+
+        return [
+            'sessions_finished' => $sessions->count(),
+            'avg_accuracy' => $sessions->count() ? round($sessions->avg(fn ($s) => $s->correct_count / $s->total_items * 100), 1) : null,
+            'most_missed_red_flags' => $missed->map(fn ($n, $tag) => ['tag' => $tag, 'label' => RedFlags::label($tag), 'missed' => $n])->values()->all(),
         ];
     }
 

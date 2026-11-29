@@ -1,6 +1,10 @@
 <?php
 
 use App\Models\Question;
+use App\Models\ReviewAttempt;
+use App\Models\ReviewCase;
+use Database\Seeders\ModuleSeeder;
+use Database\Seeders\ReviewCaseSeeder;
 use App\Models\SusResponse;
 use App\Models\TestAttempt;
 use App\Models\User;
@@ -77,10 +81,33 @@ it('compares the same participants: a cohort in range keeps its earlier pre-test
         ->and($e['avg_pretest'])->toEqual(40.0)->and($e['avg_posttest'])->toEqual(70.0);
 });
 
-it('leaves later-feature panels null', function () {
+it('leaves the moderation panel null and an empty simulation panel', function () {
     $d = $this->actingAs($this->admin, 'sanctum')->getJson('/api/v1/admin/stats')->assertOk()->json('data');
-    expect($d['simulation'])->toBeNull()->and($d['moderation'])->toBeNull();
+    expect($d['moderation'])->toBeNull()
+        ->and($d['simulation'])->toBe(['sessions_finished' => 0, 'avg_accuracy' => null, 'most_missed_red_flags' => []]);
     expect($d['evaluation']['avg_pretest'])->toBeNull()->and($d['evaluation']['avg_n_gain'])->toBeNull();
+});
+
+it('summarises finished simulation sessions of participants', function () {
+    $this->seed([ModuleSeeder::class, ReviewCaseSeeder::class]);
+    $fakes = ReviewCase::where('is_fake', true)->get();
+    $session = function (?User $user, int $correct, array $wrongCases, bool $finished = true) {
+        $a = ReviewAttempt::create(['user_id' => $user?->id, 'total_items' => 10, 'correct_count' => $correct, 'started_at' => now(), 'finished_at' => $finished ? now() : null]);
+        foreach ($wrongCases as $i => $c) {
+            $a->items()->create(['review_case_id' => $c->id, 'position' => $i + 1, 'answer_is_fake' => false, 'is_correct' => false]);
+        }
+    };
+    $session(User::factory()->create(), 8, [$fakes[0], $fakes[1]]);
+    $session(User::factory()->create(), 6, [$fakes[0]]);
+    $session(User::factory()->create(), 2, [$fakes[2]], finished: false); // unfinished: ignored
+    $session(null, 0, [$fakes[3]]);                                       // guest: ignored
+    $session($this->admin, 10, [$fakes[4]]);                              // admin: ignored
+
+    $sim = $this->actingAs($this->admin, 'sanctum')->getJson('/api/v1/admin/stats')->json('data.simulation');
+    expect($sim['sessions_finished'])->toBe(2)->and($sim['avg_accuracy'])->toEqual(70.0);
+    $expected = collect([...$fakes[0]->red_flags, ...$fakes[1]->red_flags, ...$fakes[0]->red_flags])->countBy()->sortDesc();
+    expect($sim['most_missed_red_flags'][0])->toMatchArray(['tag' => $expected->keys()->first(), 'missed' => $expected->first()])
+        ->and(count($sim['most_missed_red_flags']))->toBeLessThanOrEqual(5);
 });
 
 it('forbids regular users', function () {

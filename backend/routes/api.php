@@ -49,6 +49,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::apiResource('indicator-options', Admin\IndicatorOptionController::class)->only(['update', 'destroy']);
         Route::apiResource('modules', Admin\EduModuleController::class)->except('show');
         Route::apiResource('questions', Admin\QuestionController::class)->except('show');
+        Route::apiResource('review-cases', Admin\ReviewCaseController::class)->except('show');
         Route::get('exports/evaluation', [Admin\ExportController::class, 'evaluation']);
         Route::get('stats', [Admin\StatsController::class, 'show']);
     });
