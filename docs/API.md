@@ -967,7 +967,7 @@ Di frontend, panggil endpoint ini dengan Axios `responseType: 'blob'`, lalu buat
 }
 ```
 
-**Error:** 422, 429.
+**Error:** 422, 429 (`TOO_MANY_REQUESTS`, "Batas 5 laporan per hari tercapai. Coba lagi besok."). Batas dihitung dari laporan pengguna di database dalam 24 jam terakhir, bukan dari cache. `status`, `admin_note`, dan `reviewed_by` dari request diabaikan; laporan baru selalu `pending`.
 
 ### 10.2 `GET /me/community-reports`
 
@@ -1255,6 +1255,8 @@ Respons berisi semua field laporan, **termasuk** `store_name` dan `user` (`id`, 
 | admin_note | Wajib jika `status = rejected`, maksimal 500 karakter |
 
 **Respons 200:** laporan yang sudah diperbarui, dengan `reviewed_by` dan `reviewed_at` terisi.
+
+Daftar diurutkan dari laporan terlama (antrean). Laporan yang sudah dimoderasi boleh dimoderasi ulang; `/stats` selalu memakai status terakhir dan hanya menghitung `approved`. `moderation.pending_reports` di `/admin/stats` menghitung seluruh antrean, tanpa filter tanggal.
 
 ---
 

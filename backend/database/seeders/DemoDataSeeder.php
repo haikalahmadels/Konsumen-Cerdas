@@ -3,19 +3,24 @@
 namespace Database\Seeders;
 
 use App\Models\Assessment;
+use App\Models\CommunityReport;
+use App\Models\FraudMode;
 use App\Models\Platform;
 use App\Models\ProductCategory;
 use App\Models\RiskIndicator;
+use App\Models\User;
 use App\Services\RiskScoringService;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 // ERD §9: example data so the dashboard is not empty. Every row is is_seed = 1, anonymous, without a store name,
-// and can be hidden with ?real_only=true. Reports are seeded in F7.
+// and can be hidden with ?real_only=true. The same holds for the example community reports.
 class DemoDataSeeder extends Seeder
 {
     private const COUNT = 150;
+
+    private const REPORTS = 40;
 
     public function run(RiskScoringService $scoring): void
     {
@@ -69,6 +74,37 @@ class DemoDataSeeder extends Seeder
                     'weighted_score' => round($r['indicator']->weight * $r['option']->risk_value, 2),
                 ])->all());
             }
+
+            $this->seedReports($platforms, $categories, $days);
         });
+    }
+
+    // ±40 example reports (ERD §9): anonymous (no store name), filed by an admin so they never count as research
+    // participants, ~75% approved so the public fraud-mode chart has data.
+    private function seedReports(array $platforms, array $categories, int $days): void
+    {
+        CommunityReport::where('is_seed', true)->delete();
+        $admin = User::where('role', 'admin')->orderBy('id')->value('id');
+        $modes = FraudMode::pluck('id', 'name');
+        if (! $admin || $modes->isEmpty()) {
+            return; // AdminSeeder and MasterSeeder run first in DatabaseSeeder
+        }
+
+        for ($n = 0; $n < self::REPORTS; $n++) {
+            $mode = $modes->keys()[mt_rand(0, $modes->count() - 1)];
+            $at = now()->subDays(mt_rand(0, $days))->setTime(mt_rand(7, 22), mt_rand(0, 59))->min(now());
+            CommunityReport::forceCreate([
+                'user_id' => $admin,
+                'platform_id' => $platforms[mt_rand(0, count($platforms) - 1)],
+                'product_category_id' => $categories[mt_rand(0, count($categories) - 1)],
+                'fraud_mode_id' => $modes[$mode],
+                'chronology' => "Contoh laporan: {$mode}. Data contoh untuk dashboard, bukan kejadian nyata.",
+                'loss_amount' => mt_rand(0, 3) ? mt_rand(5, 400) * 5000 : null,
+                'status' => mt_rand(1, 100) <= 75 ? 'approved' : (mt_rand(0, 1) ? 'pending' : 'rejected'),
+                'is_seed' => true,
+                'created_at' => $at,
+                'updated_at' => $at,
+            ]);
+        }
     }
 }

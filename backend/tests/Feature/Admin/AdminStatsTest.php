@@ -1,14 +1,16 @@
 <?php
 
+use App\Models\CommunityReport;
 use App\Models\Question;
 use App\Models\ReviewAttempt;
 use App\Models\ReviewCase;
-use Database\Seeders\ModuleSeeder;
-use Database\Seeders\ReviewCaseSeeder;
 use App\Models\SusResponse;
 use App\Models\TestAttempt;
 use App\Models\User;
+use Database\Seeders\MasterSeeder;
+use Database\Seeders\ModuleSeeder;
 use Database\Seeders\QuestionSeeder;
+use Database\Seeders\ReviewCaseSeeder;
 use Illuminate\Support\Carbon;
 
 beforeEach(function () {
@@ -81,9 +83,14 @@ it('compares the same participants: a cohort in range keeps its earlier pre-test
         ->and($e['avg_pretest'])->toEqual(40.0)->and($e['avg_posttest'])->toEqual(70.0);
 });
 
-it('leaves the moderation panel null and an empty simulation panel', function () {
+it('counts all pending reports and shows an empty simulation panel', function () {
+    $this->seed(MasterSeeder::class);
+    foreach (['pending', 'pending', 'approved'] as $status) {
+        $r = CommunityReport::forceCreate(['user_id' => $this->admin->id, 'platform_id' => 1, 'product_category_id' => 1, 'fraud_mode_id' => 1, 'chronology' => str_repeat('x', 30), 'status' => $status]);
+        $r->forceFill(['created_at' => '2020-01-01 00:00:00'])->save(); // outside any range: pending counts regardless
+    }
     $d = $this->actingAs($this->admin, 'sanctum')->getJson('/api/v1/admin/stats')->assertOk()->json('data');
-    expect($d['moderation'])->toBeNull()
+    expect($d['moderation'])->toBe(['pending_reports' => 2])
         ->and($d['simulation'])->toBe(['sessions_finished' => 0, 'avg_accuracy' => null, 'most_missed_red_flags' => []]);
     expect($d['evaluation']['avg_pretest'])->toBeNull()->and($d['evaluation']['avg_n_gain'])->toBeNull();
 });

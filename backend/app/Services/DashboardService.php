@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Assessment;
+use App\Models\CommunityReport;
 use App\Models\Question;
 use App\Models\ReviewAttempt;
 use App\Models\ReviewAttemptItem;
@@ -12,6 +13,7 @@ use App\Models\User;
 use App\Support\RedFlags;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 // Aggregates for GET /stats (API.md §11.1). Never returns per-assessment rows, store names or user ids.
@@ -35,18 +37,28 @@ class DashboardService
 
         $byLevel = $base()->selectRaw('risk_level, count(*) as n')->groupBy('risk_level')->pluck('n', 'risk_level');
         $total = (int) $byLevel->sum();
+        // only moderated-in reports count; store names are never selected
+        $reports = fn (): Builder => CommunityReport::approved()
+            ->whereBetween('community_reports.created_at', [$from, $to])
+            ->when($realOnly, fn ($q) => $q->where('community_reports.is_seed', false));
 
         return [
             'period' => ['from' => $from->toDateString(), 'to' => $to->toDateString(), 'real_only' => $realOnly],
             'summary' => [
                 'total_assessments' => $total,
-                'approved_reports' => 0, // shortcut: F7 adds community_reports; count approved ones there
+                'approved_reports' => $reports()->count(),
                 'high_risk_percentage' => $total ? round(($byLevel['tinggi'] ?? 0) / $total * 100, 1) : 0.0,
             ],
             'risk_distribution' => collect(['rendah', 'sedang', 'tinggi'])
                 ->map(fn ($l) => ['risk_level' => $l, 'count' => (int) ($byLevel[$l] ?? 0)])->all(),
-            'monthly_trend' => $this->monthlyTrend($base(), $from, $to),
-            'top_fraud_modes' => [], // F7 fills this from approved community_reports
+            'monthly_trend' => $this->monthlyTrend($base()->pluck('assessments.created_at'), $reports()->pluck('community_reports.created_at'), $from, $to),
+            'top_fraud_modes' => $reports()
+                ->join('fraud_modes', 'fraud_modes.id', '=', 'community_reports.fraud_mode_id')
+                ->selectRaw('fraud_modes.name as fraud_mode, count(*) as n')
+                ->groupBy('fraud_modes.name')
+                ->orderByDesc('n')->orderBy('fraud_modes.name')->limit(5)->get()
+                ->map(fn ($r) => ['fraud_mode' => $r->fraud_mode, 'count' => (int) $r->n])
+                ->all(),
             'risky_categories' => $base()
                 ->join('product_categories', 'product_categories.id', '=', 'assessments.product_category_id')
                 ->selectRaw('product_categories.name as product_category, avg(assessments.total_score) as avg_score, count(*) as n')
@@ -66,7 +78,7 @@ class DashboardService
                 ->orderByDesc('n')->orderBy('risk_indicators.code')->get()
                 ->map(fn ($r) => ['code' => $r->code, 'name' => self::INDICATOR_NAMES[$r->code] ?? $r->code, 'high_value_count' => (int) $r->n])
                 ->all(),
-            'contains_seed_data' => ! $realOnly && $base()->where('assessments.is_seed', true)->exists(),
+            'contains_seed_data' => ! $realOnly && ($base()->where('assessments.is_seed', true)->exists() || $reports()->where('community_reports.is_seed', true)->exists()),
         ];
     }
 
@@ -102,7 +114,7 @@ class DashboardService
                 'avg_sus' => $avg($sus),
             ],
             'simulation' => $this->simulationStats($participants, $from, $to),
-            'moderation' => null, // F7 (community_reports)
+            'moderation' => ['pending_reports' => CommunityReport::where('status', 'pending')->count()], // the whole queue, not the range
         ];
     }
 
@@ -146,14 +158,15 @@ class DashboardService
     }
 
     // Months are bucketed in PHP from the stored local timestamps, so SQLite and MySQL agree.
-    // shortcut: loads created_at for every assessment in range; fine for thousands, aggregate in SQL past ~100k rows.
-    private function monthlyTrend(Builder $query, Carbon $from, Carbon $to): array
+    // shortcut: loads created_at for every row in range; fine for thousands, aggregate in SQL past ~100k rows.
+    private function monthlyTrend(Collection $assessmentTimes, Collection $reportTimes, Carbon $from, Carbon $to): array
     {
-        $counts = $query->pluck('assessments.created_at')->countBy(fn ($at) => Carbon::parse($at)->format('Y-m'));
+        $byMonth = fn (Collection $times) => $times->countBy(fn ($at) => Carbon::parse($at)->format('Y-m'));
+        [$assessments, $reports] = [$byMonth($assessmentTimes), $byMonth($reportTimes)];
         $months = [];
         for ($m = $from->copy()->startOfMonth(); $m->lte($to); $m->addMonth()) {
             $key = $m->format('Y-m');
-            $months[] = ['month' => $key, 'assessments' => (int) ($counts[$key] ?? 0), 'reports' => 0];
+            $months[] = ['month' => $key, 'assessments' => (int) ($assessments[$key] ?? 0), 'reports' => (int) ($reports[$key] ?? 0)];
         }
 
         return $months;

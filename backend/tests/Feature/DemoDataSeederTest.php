@@ -1,6 +1,8 @@
 <?php
 
 use App\Models\Assessment;
+use App\Models\CommunityReport;
+use App\Models\User;
 use Database\Seeders\DemoDataSeeder;
 use Database\Seeders\IndicatorSeeder;
 use Database\Seeders\MasterSeeder;
@@ -34,4 +36,18 @@ it('is deterministic and replaces only seed rows on rerun', function () {
     expect(Assessment::where('is_seed', true)->count())->toBe(150)
         ->and(Assessment::where('is_seed', true)->orderBy('created_at')->pluck('total_score')->all())->toBe($first)
         ->and(Assessment::find($real->id))->not->toBeNull();
+});
+
+it('seeds 40 anonymous demo reports from an admin and keeps real reports on rerun', function () {
+    $admin = User::factory()->admin()->create();
+    $real = CommunityReport::forceCreate(['user_id' => $admin->id, 'platform_id' => 1, 'product_category_id' => 1, 'fraud_mode_id' => 1, 'chronology' => str_repeat('x', 30)]);
+    $this->seed(DemoDataSeeder::class);
+    $this->seed(DemoDataSeeder::class);
+    $seed = fn () => CommunityReport::where('is_seed', true);
+    expect($seed()->count())->toBe(40)
+        ->and($seed()->whereNotNull('store_name')->count())->toBe(0)
+        ->and($seed()->where('user_id', '!=', $admin->id)->count())->toBe(0)
+        ->and($seed()->where('status', 'approved')->count())->toBeGreaterThanOrEqual(25)
+        ->and($seed()->where('created_at', '>', now())->count())->toBe(0)
+        ->and(CommunityReport::find($real->id))->not->toBeNull();
 });

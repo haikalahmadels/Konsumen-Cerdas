@@ -1,9 +1,12 @@
 <?php
 
 use App\Models\Assessment;
+use App\Models\CommunityReport;
+use App\Models\FraudMode;
 use App\Models\Platform;
 use App\Models\ProductCategory;
 use App\Models\RiskIndicator;
+use App\Models\User;
 use Database\Seeders\IndicatorSeeder;
 use Database\Seeders\MasterSeeder;
 use Illuminate\Support\Carbon;
@@ -113,4 +116,42 @@ it('validates the date range', function (string $query, string $field) {
 
 it('defaults from to six months before an explicit to', function () {
     expect(stats('?to=2026-03-31')->assertOk()->json('data.period.from'))->toBe('2025-09-30');
+});
+
+function makeReport(string $at, string $status, string $mode = 'Barang tidak dikirim', bool $seed = false): void
+{
+    $r = CommunityReport::forceCreate([
+        'user_id' => User::factory()->create()->id, 'platform_id' => Platform::value('id'), 'product_category_id' => ProductCategory::value('id'),
+        'fraud_mode_id' => FraudMode::where('name', $mode)->value('id'), 'store_name' => 'Toko Terlapor', 'chronology' => str_repeat('Kronologi. ', 4),
+        'status' => $status, 'is_seed' => $seed,
+    ]);
+    $r->forceFill(['created_at' => $at, 'updated_at' => $at])->save();
+}
+
+it('counts only approved reports in the summary, trend and fraud modes', function () {
+    makeReport('2026-11-10 09:00:00', 'approved', 'Transfer di luar platform');
+    makeReport('2026-11-12 09:00:00', 'approved', 'Transfer di luar platform');
+    makeReport('2026-10-03 09:00:00', 'approved');
+    makeReport('2026-11-11 09:00:00', 'pending');
+    makeReport('2026-11-11 09:00:00', 'rejected');
+    makeReport('2026-04-01 09:00:00', 'approved'); // outside the period
+
+    $d = stats()->json('data');
+    expect($d['summary']['approved_reports'])->toBe(3)
+        ->and(end($d['monthly_trend'])['reports'])->toBe(2)
+        ->and($d['monthly_trend'][5]['reports'])->toBe(1)
+        ->and($d['top_fraud_modes'])->toBe([
+            ['fraud_mode' => 'Transfer di luar platform', 'count' => 2],
+            ['fraud_mode' => 'Barang tidak dikirim', 'count' => 1],
+        ]);
+    expect(stats()->getContent())->not->toContain('Toko Terlapor');
+});
+
+it('drops seed reports with real_only', function () {
+    makeReport('2026-11-10 09:00:00', 'approved', seed: true);
+    makeReport('2026-11-11 09:00:00', 'approved');
+    expect(stats()->json('data.summary.approved_reports'))->toBe(2)
+        ->and(stats()->json('data.contains_seed_data'))->toBeTrue();
+    $real = stats('?real_only=true')->json('data');
+    expect($real['summary']['approved_reports'])->toBe(1)->and($real['top_fraud_modes'][0]['count'])->toBe(1);
 });

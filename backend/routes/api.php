@@ -62,6 +62,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::apiResource('questions', Admin\QuestionController::class)->except('show');
         Route::apiResource('review-cases', Admin\ReviewCaseController::class)->except('show');
         Route::apiResource('complaint-templates', Admin\ComplaintTemplateController::class)->except('show');
+        Route::get('community-reports', [Admin\ReportModerationController::class, 'index']);
+        Route::patch('community-reports/{communityReport}', [Admin\ReportModerationController::class, 'update']);
         Route::get('exports/evaluation', [Admin\ExportController::class, 'evaluation']);
         Route::get('stats', [Admin\StatsController::class, 'show']);
     });
