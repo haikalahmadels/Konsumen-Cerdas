@@ -10,6 +10,7 @@ use App\Models\TestAttempt;
 use App\Models\User;
 use App\Services\TestScoringService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 // GET /admin/exports/evaluation (API.md §12.2): user_id only, never name or email.
@@ -53,12 +54,41 @@ class ExportController extends Controller
             $rows[] = $row;
         }
 
-        $filename = 'evaluasi-konsumencerdas-'.now()->format('Y-m-d').'.csv';
+        return $this->csv('evaluasi-konsumencerdas-'.now()->format('Y-m-d').'.csv', self::HEADER, $rows);
+    }
 
-        return response()->streamDownload(function () use ($rows) {
+    // GET /admin/exports/items: 0/1 matrix (participant × question) for item validity and KR-20 in
+    // research/instrumen.py. `from`/`to` (submission date) separate the instrument trial from the study.
+    public function items(Request $request): StreamedResponse
+    {
+        $q = $request->validate([
+            'type' => ['required', 'in:pre,post'],
+            'from' => ['nullable', 'date_format:Y-m-d'],
+            'to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
+        ]);
+        $attempts = TestAttempt::submitted()->where('type', $q['type'])
+            ->whereIn('user_id', User::where('role', 'user')->select('id'))
+            ->when($q['from'] ?? null, fn ($w, $d) => $w->where('submitted_at', '>=', Carbon::parse($d)->startOfDay()))
+            ->when($q['to'] ?? null, fn ($w, $d) => $w->where('submitted_at', '<=', Carbon::parse($d)->endOfDay()))
+            ->orderBy('user_id')->get(['id', 'user_id']);
+        $answers = TestAnswer::whereIn('test_attempt_id', $attempts->pluck('id'))->get()
+            ->groupBy('test_attempt_id')->map(fn ($a) => $a->pluck('is_correct', 'question_id'));
+
+        // only questions every attempt answered, so the matrix has no gaps (the bank can change between runs)
+        $questions = $answers->isEmpty() ? collect() : $answers->map(fn ($a) => $a->keys())
+            ->reduce(fn ($common, $ids) => $common === null ? $ids : $common->intersect($ids))->sort()->values();
+
+        $rows = $attempts->map(fn ($a) => [$a->user_id, ...$questions->map(fn ($id) => $answers[$a->id][$id] ? 1 : 0)])->all();
+
+        return $this->csv("butir-{$q['type']}-".now()->format('Y-m-d').'.csv', ['peserta', ...$questions->map(fn ($id) => "Q{$id}")], $rows);
+    }
+
+    private function csv(string $filename, array $header, array $rows): StreamedResponse
+    {
+        return response()->streamDownload(function () use ($header, $rows) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF"); // BOM so Excel opens UTF-8 correctly
-            fputcsv($out, self::HEADER, ',', '"', '');
+            fputcsv($out, $header, ',', '"', '');
             foreach ($rows as $row) {
                 fputcsv($out, $row, ',', '"', '');
             }

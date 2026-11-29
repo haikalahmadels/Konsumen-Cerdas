@@ -37,4 +37,4 @@ KR-20 dihitung dengan varians sampel (n − 1), jadi hasilnya sama dengan Cronba
 
 Cek perhitungan: `python research/instrumen.py --self-test`.
 
-CSV ekspor evaluasi dari aplikasi tidak berisi jawaban per butir, jadi skrip ini memakai format sendiri. Data dari kertas atau Google Form bisa langsung disusun ke format ini.
+Kalau uji coba dikerjakan lewat aplikasi, unduh datanya di halaman admin **Data evaluasi → Jawaban per butir** (pilih pre-test, isi rentang tanggal uji coba). File itu sudah dalam format ini: kolom `peserta` berisi nomor pengguna, kolom `Q<id>` berisi 1 atau 0 per soal. Data dari kertas atau Google Form bisa disusun manual ke format yang sama.

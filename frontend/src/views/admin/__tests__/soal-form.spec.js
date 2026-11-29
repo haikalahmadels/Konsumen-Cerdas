@@ -7,10 +7,11 @@ vi.mock('@/api/adminQuestions', () => ({
   updateQuestion: vi.fn(),
   deleteQuestion: vi.fn(),
   downloadEvaluationCsv: vi.fn(),
+  downloadItemsCsv: vi.fn(),
 }))
 vi.mock('vue-router', async (orig) => ({ ...(await orig()), useRoute: () => ({ params: {} }), useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }))
 
-import { createQuestion, downloadEvaluationCsv } from '@/api/adminQuestions'
+import { createQuestion, downloadEvaluationCsv, downloadItemsCsv } from '@/api/adminQuestions'
 import SoalFormView from '@/views/admin/SoalFormView.vue'
 import EvaluasiAdminView from '@/views/admin/EvaluasiAdminView.vue'
 
@@ -71,6 +72,19 @@ describe('EvaluasiAdminView', () => {
     await w.findAll('button').find((b) => b.text().includes('Unduh CSV')).trigger('click')
     await flushPromises()
     expect(downloadEvaluationCsv).toHaveBeenCalledWith(true)
+    w.unmount()
+  })
+
+  it('downloads the per-item matrix for the chosen test and date range', async () => {
+    downloadItemsCsv.mockResolvedValue({ blob: new Blob(['x']), filename: 'butir-post-2026-11-29.csv' })
+    URL.createObjectURL = vi.fn(() => 'blob:x')
+    URL.revokeObjectURL = vi.fn()
+    const w = mount(EvaluasiAdminView, opts)
+    await w.find('#items-type').setValue('post')
+    await w.find('#items-from').setValue('2026-11-01')
+    await w.findAll('button').find((b) => b.text().includes('Unduh jawaban per butir')).trigger('click')
+    await flushPromises()
+    expect(downloadItemsCsv).toHaveBeenCalledWith({ type: 'post', from: '2026-11-01', to: undefined })
     w.unmount()
   })
 })

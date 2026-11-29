@@ -74,3 +74,54 @@ it('leaves admin dry runs out of the research export', function () {
     [, $rows] = exportCsv('?completed_only=false');
     expect($rows)->toHaveCount(1); // header only
 });
+
+function itemsCsv(string $query): array
+{
+    $res = test()->actingAs(test()->admin, 'sanctum')->get('/api/v1/admin/exports/items'.$query)->assertOk();
+    expect($res->headers->get('Content-Type'))->toContain('text/csv');
+    $body = $res->streamedContent();
+
+    return [$res->headers->get('Content-Disposition'), array_map('str_getcsv', preg_split('/\r?\n/', trim(substr($body, 3))))];
+}
+
+it('exports one 0/1 row per participant and one column per question, in the instrumen.py format', function () {
+    $a = User::factory()->create(['email' => 'a@mail.test']);
+    $b = User::factory()->create();
+    attemptWith($a, 'pre', ['toko_berisiko' => 5, 'ulasan_palsu' => 5, 'hak_konsumen' => 4, 'langkah_komplain' => 4], 100);
+    attemptWith($b, 'pre', [], 0);
+    attemptWith($b, 'post', ['toko_berisiko' => 1], 5.56);
+    attemptWith($this->admin, 'pre', [], 0); // dry run: never exported
+
+    [$disposition, $rows] = itemsCsv('?type=pre');
+    $ids = Question::orderBy('id')->pluck('id');
+    expect($disposition)->toMatch('/filename="?butir-pre-\d{4}-\d{2}-\d{2}\.csv"?/')
+        ->and($rows[0])->toBe(['peserta', ...$ids->map(fn ($id) => "Q{$id}")->all()])
+        ->and($rows)->toHaveCount(3)
+        ->and($rows[1])->toBe([(string) $a->id, ...array_fill(0, 18, '1')])
+        ->and($rows[2])->toBe([(string) $b->id, ...array_fill(0, 18, '0')]);
+    expect(implode("\n", array_merge(...$rows)))->not->toContain('a@mail.test');
+    expect(itemsCsv('?type=post')[1])->toHaveCount(2);
+});
+
+it('keeps only questions every exported attempt answered, so the matrix has no gaps', function () {
+    $u = User::factory()->create();
+    attemptWith($u, 'pre', [], 0);
+    $first = Question::orderBy('id')->first();
+    TestAnswer::where('question_id', $first->id)->delete(); // as if the question was added after this attempt
+    attemptWith(User::factory()->create(), 'pre', [], 0);
+    expect(itemsCsv('?type=pre')[1][0])->not->toContain("Q{$first->id}")->toHaveCount(18);
+});
+
+it('filters item rows by submission date and validates the query', function () {
+    $old = User::factory()->create();
+    attemptWith($old, 'pre', [], 0);
+    TestAttempt::where('user_id', $old->id)->update(['submitted_at' => '2026-01-10 10:00:00']);
+    attemptWith(User::factory()->create(), 'pre', [], 0);
+
+    expect(itemsCsv('?type=pre&to=2026-01-31')[1])->toHaveCount(2)
+        ->and(itemsCsv('?type=pre&from=2026-02-01')[1])->toHaveCount(2);
+    $admin = test()->actingAs($this->admin, 'sanctum');
+    $admin->getJson('/api/v1/admin/exports/items')->assertUnprocessable()->assertJsonValidationErrors('type');
+    $admin->getJson('/api/v1/admin/exports/items?type=pre&from=2026-03-01&to=2026-02-01')->assertUnprocessable()->assertJsonValidationErrors('to');
+    $this->actingAs(User::factory()->create(), 'sanctum')->getJson('/api/v1/admin/exports/items?type=pre')->assertForbidden();
+});
