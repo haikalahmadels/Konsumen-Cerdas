@@ -72,10 +72,10 @@ async function remove(id) {
           </div>
           <div v-if="confirming === d.id" role="alert" class="flex flex-wrap items-center gap-2 rounded-md bg-surface-muted p-3 text-sm">
             <span>Hapus draf ini? Isinya tidak bisa dikembalikan.</span>
-            <BaseButton data-action="delete-confirm" variant="secondary" :loading="busy" @click="remove(d.id)">Ya, hapus</BaseButton>
+            <BaseButton data-action="delete-confirm" variant="danger" :loading="busy" @click="remove(d.id)">Ya, hapus</BaseButton>
             <BaseButton variant="ghost" @click="confirming = null">Batal</BaseButton>
           </div>
-          <BaseButton v-else data-action="delete" variant="ghost" class="self-start" @click="confirming = d.id"><Trash2 :size="16" aria-hidden="true" />Hapus</BaseButton>
+          <BaseButton v-else data-action="delete" variant="danger-ghost" class="self-start" @click="confirming = d.id"><Trash2 :size="16" aria-hidden="true" />Hapus</BaseButton>
         </li>
       </ol>
       <BaseButton v-if="page < lastPage" variant="secondary" :loading="busy" @click="fetchPage(false)">Muat lebih banyak</BaseButton>

@@ -19,6 +19,9 @@ const textPairs = [
   ['primary', 'bg'],
   ['on-primary', 'primary'],
   ['error', 'surface'],
+  ['on-danger', 'danger'],
+  ['danger-text', 'surface'],
+  ['danger-text', 'bg'],
 ]
 
 describe.each([['dark', dark]])('%s theme text contrast', (_name, t) => {

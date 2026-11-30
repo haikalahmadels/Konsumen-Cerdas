@@ -113,13 +113,13 @@ async function moderate(r, next) {
               <CircleAlert :size="16" class="mt-0.5 shrink-0" aria-hidden="true" />{{ noteError }}
             </p>
             <div class="flex flex-wrap gap-2">
-              <BaseButton data-action="reject-confirm" variant="secondary" :loading="acting === r.id" @click="moderate(r, 'rejected')">Tolak laporan</BaseButton>
+              <BaseButton data-action="reject-confirm" variant="danger" :loading="acting === r.id" @click="moderate(r, 'rejected')">Tolak laporan</BaseButton>
               <BaseButton variant="ghost" @click="rejecting = null">Batal</BaseButton>
             </div>
           </div>
           <div v-else class="flex flex-wrap gap-2">
             <BaseButton v-if="r.status !== 'approved'" data-action="approve" :loading="acting === r.id" @click="moderate(r, 'approved')"><Check :size="18" aria-hidden="true" />Setujui</BaseButton>
-            <BaseButton v-if="r.status !== 'rejected'" data-action="reject" variant="secondary" @click="openReject(r.id)"><X :size="18" aria-hidden="true" />Tolak</BaseButton>
+            <BaseButton v-if="r.status !== 'rejected'" data-action="reject" variant="danger-ghost" @click="openReject(r.id)"><X :size="18" aria-hidden="true" />Tolak</BaseButton>
           </div>
         </li>
       </ol>

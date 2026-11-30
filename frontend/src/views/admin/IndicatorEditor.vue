@@ -115,12 +115,12 @@ const err = (key, field) => errors.value[key]?.[field]?.[0] ?? ''
 
         <div v-if="confirming === o.id" role="alert" class="flex flex-wrap items-center gap-2 rounded-md bg-surface-muted p-3 text-sm">
           <span class="flex-1">Hapus pilihan "{{ o.label }}"? Hasil lama tetap aman.</span>
-          <BaseButton variant="secondary" type="button" :loading="busy === o.id" @click="removeOption(o)">Ya, hapus</BaseButton>
+          <BaseButton variant="danger" type="button" :loading="busy === o.id" @click="removeOption(o)">Ya, hapus</BaseButton>
           <BaseButton variant="ghost" type="button" @click="confirming = null">Batal</BaseButton>
         </div>
         <div v-else class="flex flex-wrap gap-2">
           <BaseButton type="submit" variant="secondary" :loading="busy === o.id">Simpan pilihan</BaseButton>
-          <BaseButton type="button" variant="ghost" @click="confirming = o.id"><Trash2 :size="16" aria-hidden="true" />Hapus</BaseButton>
+          <BaseButton type="button" variant="danger-ghost" @click="confirming = o.id"><Trash2 :size="16" aria-hidden="true" />Hapus</BaseButton>
         </div>
       </form>
 

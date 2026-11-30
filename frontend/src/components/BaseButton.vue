@@ -5,7 +5,7 @@ import { LoaderCircle } from 'lucide-vue-next'
 import { vMagnetic } from '@/directives/motion'
 
 const props = defineProps({
-  variant: { type: String, default: 'primary' }, // primary | secondary | ghost
+  variant: { type: String, default: 'primary' }, // primary | secondary | ghost | danger | danger-ghost
   size: { type: String, default: 'md' }, // md | lg
   loading: { type: Boolean, default: false },
   disabled: { type: Boolean, default: false },
@@ -20,6 +20,8 @@ const variants = {
   primary: 'btn-glow bg-primary text-on-primary hover:brightness-110',
   secondary: 'border-[1.5px] border-primary/70 bg-surface/40 text-primary backdrop-blur hover:border-primary hover:bg-surface-muted',
   ghost: 'text-primary hover:bg-surface-muted',
+  danger: 'bg-danger text-on-danger shadow-[0_0_24px_-8px_rgb(220_38_38/.6)] hover:brightness-110',
+  'danger-ghost': 'text-danger-text hover:bg-danger/15',
 }
 const sizes = { md: 'min-h-11 px-4 text-sm', lg: 'min-h-12 px-6 text-base' }
 

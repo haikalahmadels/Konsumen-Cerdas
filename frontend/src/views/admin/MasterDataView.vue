@@ -138,14 +138,14 @@ async function remove(id) {
           </div>
           <div v-if="confirming === r.id" role="alert" class="flex flex-wrap items-center gap-2 rounded-md bg-surface-muted p-3 text-sm">
             <span>Hapus "{{ r.name }}"?</span>
-            <BaseButton data-action="delete-confirm" variant="secondary" :loading="busy" @click="remove(r.id)">Ya, hapus</BaseButton>
+            <BaseButton data-action="delete-confirm" variant="danger" :loading="busy" @click="remove(r.id)">Ya, hapus</BaseButton>
             <BaseButton variant="ghost" @click="confirming = null">Batal</BaseButton>
           </div>
           <div v-else class="flex flex-wrap gap-2">
             <BaseButton data-action="edit" variant="secondary" @click="editing = { id: r.id, name: r.name, description: r.description ?? '' }; editError = ''">
               <Pencil :size="16" aria-hidden="true" />Ubah
             </BaseButton>
-            <BaseButton v-if="!r.in_use" data-action="delete" variant="ghost" @click="confirming = r.id"><Trash2 :size="16" aria-hidden="true" />Hapus</BaseButton>
+            <BaseButton v-if="!r.in_use" data-action="delete" variant="danger-ghost" @click="confirming = r.id"><Trash2 :size="16" aria-hidden="true" />Hapus</BaseButton>
           </div>
         </template>
       </li>

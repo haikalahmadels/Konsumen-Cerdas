@@ -1,7 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { ShieldCheck } from 'lucide-vue-next'
+import { LogOut, ShieldCheck } from 'lucide-vue-next'
 import BaseButton from '@/components/BaseButton.vue'
 import EvaluationChecklist from '@/components/EvaluationChecklist.vue'
 import { useAuthStore } from '@/stores/auth'
@@ -48,6 +48,6 @@ async function logout() {
       <BaseButton v-if="auth.isAdmin" variant="secondary" size="lg" block to="/admin">Panel admin</BaseButton>
     </nav>
 
-    <BaseButton variant="secondary" size="lg" block :loading="busy" @click="logout">Keluar</BaseButton>
+    <BaseButton variant="danger" size="lg" block :loading="busy" @click="logout"><LogOut :size="18" aria-hidden="true" />Keluar</BaseButton>
   </div>
 </template>

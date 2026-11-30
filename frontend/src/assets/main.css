@@ -15,6 +15,10 @@
   --accent: #F2A93B;
   --focus: #5CC4B0;
   --error: #E9A3C9;
+  /* Destructive actions only (keluar, hapus, tolak); risk levels keep their non-red palette. */
+  --danger: #DC2626;
+  --on-danger: #FFFFFF;
+  --danger-text: #FF8A8A;
   --risk-low: #7FD39F;
   --risk-low-bg: #14323A;
   --risk-low-shape: #7FD39F;
@@ -36,7 +40,7 @@
   /* Kiko keeps the same eye/ink colors in both themes (DESIGN_SYSTEM §8.2) */
   --kiko-eye: #FFFFFF;
   --kiko-ink: #163B36;
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 
@@ -53,6 +57,9 @@
   --color-primary-soft: var(--primary-soft);
   --color-accent: var(--accent);
   --color-error: var(--error);
+  --color-danger: var(--danger);
+  --color-on-danger: var(--on-danger);
+  --color-danger-text: var(--danger-text);
   --color-risk-low: var(--risk-low);
   --color-risk-low-bg: var(--risk-low-bg);
   --color-risk-low-shape: var(--risk-low-shape);

@@ -149,10 +149,10 @@ const textarea = 'rounded-md border bg-surface px-3 py-2 text-text'
         <template v-if="id">
           <div v-if="confirming" role="alert" class="flex flex-wrap items-center gap-2 rounded-md bg-surface-muted p-3 text-sm">
             <span>Hapus template ini? Draf pengguna yang memakainya tetap bisa dibuka.</span>
-            <BaseButton type="button" variant="secondary" :loading="busy" @click="remove">Ya, hapus</BaseButton>
+            <BaseButton type="button" variant="danger" :loading="busy" @click="remove">Ya, hapus</BaseButton>
             <BaseButton type="button" variant="ghost" @click="confirming = false">Batal</BaseButton>
           </div>
-          <BaseButton v-else type="button" variant="ghost" @click="confirming = true"><Trash2 :size="16" aria-hidden="true" />Hapus</BaseButton>
+          <BaseButton v-else type="button" variant="danger-ghost" @click="confirming = true"><Trash2 :size="16" aria-hidden="true" />Hapus</BaseButton>
         </template>
       </div>
     </form>
