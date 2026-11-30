@@ -1,5 +1,6 @@
 <script setup>
-import { ref, useId } from 'vue'
+import { onBeforeUnmount, onMounted, ref, useId } from 'vue'
+import { onVisible } from '@/directives/motion'
 import { Table2 } from 'lucide-vue-next'
 
 // Every chart ships with a text alternative and a table of the same numbers (dataviz: colour is never the only channel).
@@ -13,6 +14,13 @@ defineProps({
 
 const showTable = ref(false)
 const tableId = useId()
+
+// draw (and animate) the chart only once the panel scrolls into view
+const area = ref(null)
+const seen = ref(false)
+let seenObserver
+onMounted(() => (seenObserver = onVisible(area.value, () => (seen.value = true))))
+onBeforeUnmount(() => seenObserver?.disconnect())
 </script>
 
 <template>
@@ -33,7 +41,7 @@ const tableId = useId()
 
     <p v-if="empty" class="py-6 text-center text-sm text-text-muted">Belum ada data untuk rentang ini.</p>
     <template v-else>
-      <div role="img" :aria-label="summary"><slot /></div>
+      <div ref="area" role="img" :aria-label="summary"><slot v-if="seen" /></div>
       <div v-if="showTable" :id="tableId" class="overflow-x-auto">
         <table class="w-full text-left text-sm">
           <caption class="sr-only">{{ title }}</caption>

@@ -61,6 +61,8 @@ function goBack() {
   else router.replace({ query: { ...route.query, langkah: step.value - 1 } })
 }
 
+const dir = ref(1)
+watch(step, (to, from) => (dir.value = to >= from ? 1 : -1), { flush: 'sync' })
 watch(step, async () => {
   await nextTick()
   heading.value?.focus()
@@ -112,7 +114,7 @@ async function submit() {
     <form v-else class="flex flex-col gap-6" novalidate @submit.prevent="isLast ? submit() : goTo(step + 1)">
       <StepProgress :current="step + 1" :total="total" />
 
-      <section v-if="step === 0" class="flex flex-col gap-5" aria-labelledby="cek-heading">
+      <section v-if="step === 0" :key="0" class="step-in flex flex-col gap-5" :style="{ '--dir': dir }" aria-labelledby="cek-heading">
         <div>
           <h1 id="cek-heading" ref="heading" tabindex="-1" class="text-2xl font-extrabold outline-none lg:text-[32px] lg:leading-10">Tentang toko</h1>
           <p class="mt-1 text-text-muted">Jawab beberapa pertanyaan singkat, lalu lihat seberapa berisiko toko ini.</p>
@@ -128,7 +130,7 @@ async function submit() {
         <BaseInput id="cek-store" v-model="draft.store_name" label="Nama toko" hint="Tidak wajib. Tidak akan ditampilkan ke publik." maxlength="150" autocomplete="off" />
       </section>
 
-      <section v-else-if="indicator" class="flex flex-col gap-4" aria-labelledby="cek-heading">
+      <section v-else-if="indicator" :key="step" class="step-in flex flex-col gap-4" :style="{ '--dir': dir }" aria-labelledby="cek-heading">
         <div>
           <p class="text-sm font-semibold text-primary">Pertanyaan {{ step }} dari {{ total - 1 }}</p>
           <h1 id="cek-heading" ref="heading" tabindex="-1" class="mt-1 text-2xl font-extrabold outline-none lg:text-[32px] lg:leading-10">{{ indicator.question }}</h1>

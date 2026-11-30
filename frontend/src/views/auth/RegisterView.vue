@@ -1,4 +1,5 @@
 <script setup>
+import AuthShell from '@/components/AuthShell.vue'
 import { nextTick, reactive, ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import BaseButton from '@/components/BaseButton.vue'
@@ -67,7 +68,8 @@ async function submit() {
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-[440px] rounded-lg bg-surface p-6 shadow-card md:p-8 dark:border dark:border-border">
+  <AuthShell>
+  <div class="w-full rounded-[22px] border border-border bg-surface/80 p-6 shadow-raised backdrop-blur-xl md:p-8">
     <h1 class="text-2xl font-extrabold lg:text-[32px] lg:leading-10">Daftar</h1>
     <p class="mt-1 text-text-muted">Buat akun untuk mengikuti pre-test, post-test, dan menyimpan riwayat.</p>
 
@@ -116,4 +118,5 @@ async function submit() {
       <RouterLink to="/masuk" class="font-semibold text-primary underline underline-offset-2">Masuk</RouterLink>
     </p>
   </div>
+  </AuthShell>
 </template>

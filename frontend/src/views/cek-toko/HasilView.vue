@@ -7,6 +7,7 @@ import BaseCard from '@/components/BaseCard.vue'
 import Disclaimer from '@/components/Disclaimer.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import KikoMascot from '@/components/KikoMascot.vue'
+import ParticleBurst from '@/components/ParticleBurst.vue'
 import ReasonItem from '@/components/ReasonItem.vue'
 import RiskBadge from '@/components/RiskBadge.vue'
 import RiskGauge from '@/components/RiskGauge.vue'
@@ -66,7 +67,8 @@ onMounted(load)
 
   <div v-else class="grid gap-6 lg:grid-cols-[1fr_1.25fr]">
     <h1 class="sr-only">Hasil cek toko</h1>
-    <BaseCard class="flex flex-col items-center gap-3 text-center">
+    <BaseCard class="relative flex flex-col items-center gap-3 overflow-hidden text-center">
+      <ParticleBurst v-if="result.risk_level === 'rendah'" :delay="1400" />
       <div class="flex items-center gap-3 text-left lg:flex-col lg:text-center">
         <KikoMascot :mood="level.mood" :size="72" />
         <p class="text-lg font-extrabold">{{ level.line }}</p>

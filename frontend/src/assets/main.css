@@ -209,3 +209,19 @@
 .toast-leave-active { transition: opacity 200ms ease-in, transform 200ms ease-in; }
 .toast-enter-from { opacity: 0; transform: translateX(24px) scale(.96); }
 .toast-leave-to { opacity: 0; transform: translateX(16px); }
+
+/* Cek Toko: each step slides in from the direction of travel (--dir: 1 forward, -1 back) */
+.step-in { animation: step-in 480ms var(--ease-enter) both; }
+@keyframes step-in { from { opacity: 0; transform: translateX(calc(var(--dir, 1) * 28px)); } }
+
+/* letter preview looks like paper in both themes: it is printed */
+.paper {
+  background: #FBFAF6; color: #1D2B29;
+  box-shadow: 0 1px 0 rgb(0 0 0 / .04), 0 18px 40px -22px rgb(0 0 0 / .6);
+  background-image: linear-gradient(transparent 31px, rgb(31 122 108 / .06) 32px); background-size: 100% 32px;
+}
+.paper .text-text-muted { color: #4A5B58; }
+
+/* small "pop" for checks and badges */
+.kc-pop { animation: kc-pop var(--dur-base) cubic-bezier(.34, 1.56, .64, 1); }
+@keyframes kc-pop { from { transform: scale(0); } }

@@ -1,4 +1,5 @@
 <script setup>
+import { vReveal } from '@/directives/reveal'
 import { onMounted, ref } from 'vue'
 import { Plus } from 'lucide-vue-next'
 import BaseButton from '@/components/BaseButton.vue'
@@ -46,7 +47,7 @@ onMounted(() => fetchPage(true))
     <EmptyState v-else-if="!rows.length" title="Belum ada laporan." description="Kalau kamu pernah tertipu, laporkan modusnya supaya orang lain waspada." />
 
     <template v-else>
-      <ol class="flex flex-col gap-3">
+      <ol v-reveal="{ stagger: 50 }" class="flex flex-col gap-3">
         <li v-for="r in rows" :key="r.id" class="flex flex-col gap-2 rounded-lg bg-surface p-4 shadow-card dark:border dark:border-border">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="font-bold">{{ r.fraud_mode.name }}</span>

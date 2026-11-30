@@ -1,4 +1,5 @@
 <script setup>
+import { vReveal } from '@/directives/reveal'
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { Plus } from 'lucide-vue-next'
@@ -56,7 +57,7 @@ onBeforeUnmount(() => clearTimeout(timer))
     <EmptyState v-else-if="!rows.length" title="Tidak ada template yang cocok." />
 
     <template v-else>
-      <ol class="flex flex-col gap-3">
+      <ol v-reveal="{ stagger: 50 }" class="flex flex-col gap-3">
         <li v-for="t in rows" :key="t.id">
           <RouterLink :to="`/admin/template-surat/${t.id}`" class="flex flex-col gap-1 rounded-lg bg-surface p-4 shadow-card dark:border dark:border-border">
             <span class="font-bold">{{ t.name }}</span>

@@ -62,6 +62,13 @@ describe('HasilView', () => {
     const w = await mountView()
     expect(w.find('svg[data-mood]').attributes('data-mood')).toBe('happy')
     expect(w.text()).not.toContain('Penjual meminta')
+    expect(w.find('[data-burst]').exists()).toBe(true)
+  })
+
+  it('celebrates only a low risk', async () => {
+    getAssessment.mockResolvedValue(tinggi)
+    const w = await mountView()
+    expect(w.find('[data-burst]').exists()).toBe(false)
   })
 
   it('shows recommended modules when present', async () => {

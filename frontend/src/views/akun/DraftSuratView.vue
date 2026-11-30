@@ -1,4 +1,5 @@
 <script setup>
+import { vReveal } from '@/directives/reveal'
 import { onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { Plus, Trash2 } from 'lucide-vue-next'
@@ -61,7 +62,7 @@ async function remove(id) {
     <EmptyState v-else-if="!rows.length" title="Belum ada draf surat." description="Simpan draf dari halaman Surat Komplain supaya bisa dilanjutkan nanti." />
 
     <template v-else>
-      <ol class="flex flex-col gap-3">
+      <ol v-reveal="{ stagger: 50 }" class="flex flex-col gap-3">
         <li v-for="d in rows" :key="d.id" class="flex flex-col gap-3 rounded-lg bg-surface p-4 shadow-card dark:border dark:border-border">
           <div class="flex min-w-0 flex-col gap-1">
             <RouterLink :to="`/surat-komplain?draf=${d.id}`" class="font-bold text-primary [overflow-wrap:anywhere] hover:underline">{{ d.title }}</RouterLink>

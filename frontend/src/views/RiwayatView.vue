@@ -1,4 +1,5 @@
 <script setup>
+import { vReveal } from '@/directives/reveal'
 import { onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import BaseButton from '@/components/BaseButton.vue'
@@ -46,7 +47,7 @@ onMounted(loadMore)
     <EmptyState v-else-if="!rows.length" mood="thinking" title="Belum ada riwayat." description="Hasil cek toko kamu akan tersimpan di sini." action-label="Cek toko" action-to="/cek-toko" />
 
     <template v-else>
-      <ul class="flex flex-col gap-3">
+      <ul v-reveal="{ stagger: 50 }" class="flex flex-col gap-3">
         <li v-for="r in rows" :key="r.uuid">
           <RouterLink :to="`/cek-toko/hasil/${r.uuid}`" class="flex flex-col gap-2 rounded-lg bg-surface p-4 shadow-card dark:border dark:border-border sm:flex-row sm:items-center sm:justify-between">
             <div>

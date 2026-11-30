@@ -49,5 +49,7 @@ describe('OptionGroup keyboard', () => {
     const checked = w.findAll('[role="radio"]').filter((r) => r.attributes('aria-checked') === 'true')
     expect(checked).toHaveLength(1)
     expect(checked[0].text()).toContain('Kurang dari 3 bulan')
+    expect(checked[0].attributes('data-selected')).toBe('true')
+    expect(w.findAll('[data-selected]')).toHaveLength(1)
   })
 })

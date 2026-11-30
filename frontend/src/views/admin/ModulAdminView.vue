@@ -1,4 +1,5 @@
 <script setup>
+import { vReveal } from '@/directives/reveal'
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { Plus } from 'lucide-vue-next'
@@ -56,7 +57,7 @@ onBeforeUnmount(() => clearTimeout(timer))
     <EmptyState v-else-if="!rows.length" title="Tidak ada materi yang cocok." />
 
     <template v-else>
-      <ul class="flex flex-col gap-3">
+      <ul v-reveal="{ stagger: 50 }" class="flex flex-col gap-3">
         <li v-for="m in rows" :key="m.id">
           <RouterLink :to="`/admin/modul/${m.id}`" class="flex flex-col gap-1 rounded-lg bg-surface p-4 shadow-card dark:border dark:border-border">
             <span class="font-bold">{{ m.title }}</span>

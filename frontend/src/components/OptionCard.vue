@@ -12,9 +12,10 @@ defineProps({
   <div
     role="radio"
     :aria-checked="selected ? 'true' : 'false'"
-    class="flex min-h-11 items-center gap-3 rounded-md border-2 bg-surface px-4 py-3 text-sm transition-colors duration-[var(--dur-micro)]"
+    :data-selected="selected ? 'true' : undefined"
+    class="press flex min-h-11 items-center gap-3 rounded-md border-2 bg-surface/70 px-4 py-3 text-sm backdrop-blur-sm transition-[border-color,box-shadow,background-color] duration-[var(--dur-base)]"
     :class="[
-      state === 'correct' ? 'border-risk-low-shape' : state === 'incorrect' ? 'border-risk-high-shape' : selected ? 'border-primary' : 'border-border hover:border-primary-soft',
+      state === 'correct' ? 'border-risk-low-shape' : state === 'incorrect' ? 'border-risk-high-shape' : selected ? 'border-primary bg-primary/10 shadow-[0_0_0_4px_color-mix(in_srgb,var(--primary)_18%,transparent),0_10px_28px_-14px_var(--primary)]' : 'border-border hover:border-primary-soft hover:bg-surface',
     ]"
   >
     <span

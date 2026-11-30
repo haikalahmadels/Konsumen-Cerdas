@@ -1,4 +1,5 @@
 <script setup>
+import { vReveal } from '@/directives/reveal'
 import { onMounted, ref, watch } from 'vue'
 import { Check, CircleAlert, X } from 'lucide-vue-next'
 import BaseButton from '@/components/BaseButton.vue'
@@ -84,7 +85,7 @@ async function moderate(r, next) {
     <EmptyState v-else-if="!rows.length" title="Tidak ada laporan di sini." />
 
     <template v-else>
-      <ol class="flex flex-col gap-3">
+      <ol v-reveal="{ stagger: 50 }" class="flex flex-col gap-3">
         <li v-for="r in rows" :key="r.id" class="flex flex-col gap-3 rounded-lg bg-surface p-4 shadow-card dark:border dark:border-border">
           <div class="flex flex-col gap-1">
             <span class="font-bold">{{ r.fraud_mode.name }}<span v-if="r.is_seed" class="ml-2 text-xs font-semibold text-text-muted">data contoh</span></span>

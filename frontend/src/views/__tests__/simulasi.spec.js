@@ -94,6 +94,8 @@ describe('SesiView', () => {
     const status = w.find('[role="status"]')
     expect(status.text()).toBe('Belum tepat. Ulasan ini asli.')
     expect(w.text()).toContain('Karena alasan tertentu.')
+    expect(w.find('[data-review-card]').classes()).toContain('is-wrong')
+    expect(w.find('[data-review-card]').classes()).not.toContain('is-correct')
     expect(document.activeElement?.textContent).toContain('Ulasan berikutnya')
 
     await w.findAll('button').find((b) => b.text().includes('Ulasan berikutnya')).trigger('click')

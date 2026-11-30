@@ -151,6 +151,8 @@ async function next() {
 
 // ---- pdf
 const pdfBusy = ref(false)
+const pdfDone = ref(false)
+let pdfTimer = 0
 async function pdf() {
   pdfBusy.value = true
   try {
@@ -162,6 +164,9 @@ async function pdf() {
     a.click()
     URL.revokeObjectURL(url)
     show({ type: 'success', message: `${filename} diunduh.` })
+    pdfDone.value = true
+    clearTimeout(pdfTimer)
+    pdfTimer = setTimeout(() => (pdfDone.value = false), 2000)
   } catch (e) {
     show({ type: 'error', message: e?.message ?? 'PDF gagal dibuat.' })
   } finally {
@@ -327,7 +332,7 @@ const textarea = 'min-h-28 w-full rounded-md border border-border bg-surface px-
           <component :is="showPreview ? EyeOff : Eye" :size="18" aria-hidden="true" />{{ showPreview ? 'Sembunyikan pratinjau' : 'Lihat pratinjau' }}
         </BaseButton>
         <div id="surat-preview" :class="showPreview ? 'block' : 'hidden lg:block'">
-          <LetterPreview :letter="letter" :loading="previewLoading" :error="previewError" :pdf-busy="pdfBusy" @pdf="pdf" />
+          <LetterPreview :letter="letter" :loading="previewLoading" :error="previewError" :pdf-busy="pdfBusy" :pdf-done="pdfDone" @pdf="pdf" />
         </div>
       </div>
     </div>
