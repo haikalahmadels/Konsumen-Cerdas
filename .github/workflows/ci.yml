@@ -57,3 +57,5 @@ jobs:
           python-version: '3.13'
       - run: python -I research/ahp.py --self-test
       - run: python -I research/instrumen.py --self-test
+      - run: python -I research/validasi_scorer.py --self-test
+      - run: python -I research/analisis_prepost.py --self-test

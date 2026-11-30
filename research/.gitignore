@@ -1,0 +1,3 @@
+# Real research data stays local; only the fictional *_contoh.csv samples are committed.
+*.csv
+!*_contoh.csv
