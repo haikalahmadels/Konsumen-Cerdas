@@ -115,7 +115,7 @@ async function markDone() {
         <div class="prose-kc mt-6" v-html="html" />
       </article>
 
-      <div class="mt-10 flex flex-col gap-3 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
+      <div class="mt-10 flex flex-col items-start gap-4 border-t border-border pt-6">
         <template v-if="auth.isAuthenticated">
           <span class="relative inline-flex">
             <BaseButton :variant="done ? 'secondary' : 'primary'" size="lg" :loading="busy" :aria-pressed="done ? 'true' : 'false'" @click="markDone">

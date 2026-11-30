@@ -109,11 +109,15 @@ describe('EdukasiView', () => {
     wrapper.unmount()
   })
 
-  it('scrolls a rail with its next button', async () => {
+  it('shows rail buttons only when the row is wider than the screen, and scrolls with next', async () => {
     const { wrapper } = await mountAt('/edukasi')
     const list = rail(wrapper, 'Alat untukmu').find('ul').element
+    expect(rail(wrapper, 'Alat untukmu').find('[data-next]').exists()).toBe(false) // everything fits: nothing to scroll
     list.scrollBy = vi.fn()
     Object.defineProperty(list, 'clientWidth', { value: 600 })
+    Object.defineProperty(list, 'scrollWidth', { value: 1400 })
+    window.dispatchEvent(new Event('resize'))
+    await flushPromises()
     await rail(wrapper, 'Alat untukmu').find('[data-next]').trigger('click')
     expect(list.scrollBy).toHaveBeenCalledWith({ left: 540, behavior: 'smooth' })
     wrapper.unmount()
