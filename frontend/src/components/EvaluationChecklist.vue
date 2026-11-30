@@ -43,7 +43,7 @@ const next = computed(() => steps.value.find((s) => s.state === 'current') ?? nu
       <li v-for="(s, i) in steps" :key="s.key" :data-state="s.state" class="flex items-start gap-3 text-sm">
         <component :is="STATE[s.state].icon" :size="20" class="mt-0.5 shrink-0" :class="STATE[s.state].cls" aria-hidden="true" />
         <span>
-          <RouterLink v-if="s.state === 'current'" :to="s.to" class="font-semibold text-primary underline-offset-4 hover:underline">{{ i + 1 }}. {{ s.title }}</RouterLink>
+          <RouterLink v-if="s.state === 'current'" :to="s.to" class="-my-3 inline-block py-3 font-semibold text-primary underline-offset-4 hover:underline">{{ i + 1 }}. {{ s.title }}</RouterLink>
           <span v-else class="font-semibold">{{ i + 1 }}. {{ s.title }}</span>
           <span v-if="s.detail" class="text-text-muted"> · {{ s.detail }}</span>
           <span class="block text-text-muted">{{ STATE[s.state].text ?? s.waits }}</span>

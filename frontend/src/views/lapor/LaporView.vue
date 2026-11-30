@@ -175,7 +175,7 @@ const textarea = 'min-h-36 w-full rounded-md border bg-surface px-3 py-2 text-ba
       <BaseInput id="lapor-store" v-model="form.store_name" label="Nama toko" hint="Tidak wajib. Hanya terlihat oleh admin." maxlength="150" autocomplete="off" :error="err('store_name')" />
 
       <BaseButton type="submit" size="lg" :loading="busy" class="self-start">Kirim laporan</BaseButton>
-      <p class="text-xs text-text-muted">Maksimal 5 laporan per hari. Lihat status laporanmu di <RouterLink to="/akun/laporan" class="font-semibold text-primary hover:underline">Laporan saya</RouterLink>.</p>
+      <p class="text-xs text-text-muted">Maksimal 5 laporan per hari. Lihat status laporanmu di <RouterLink to="/akun/laporan" class="-my-3 inline-block py-3 font-semibold text-primary hover:underline">Laporan saya</RouterLink>.</p>
     </form>
   </div>
 </template>
