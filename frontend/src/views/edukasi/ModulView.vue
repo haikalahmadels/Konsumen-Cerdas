@@ -8,6 +8,8 @@ import EmptyState from '@/components/EmptyState.vue'
 import Skeleton from '@/components/Skeleton.vue'
 import { completeModule, getModule, getModules } from '@/api/modules'
 import { renderMarkdown } from '@/design/markdown'
+import { poster } from '@/design/posters'
+import { vSplit } from '@/directives/motion'
 import { useAuthStore } from '@/stores/auth'
 import { useReadingProgress } from '@/composables/useReadingProgress'
 import { useToast } from '@/composables/useToast'
@@ -62,7 +64,7 @@ async function markDone() {
 <template>
   <div class="mx-auto w-full max-w-[720px]">
     <div v-if="status === 'ready'" class="fixed inset-x-0 top-0 z-50 h-1" aria-hidden="true">
-      <div class="h-full origin-left bg-primary" :style="{ transform: `scaleX(${progress})` }" />
+      <div class="h-full origin-left bg-gradient-to-r from-primary to-accent shadow-[0_0_12px_var(--primary)]" :style="{ transform: `scaleX(${progress})` }" />
     </div>
 
     <div v-if="status === 'loading'" class="flex flex-col gap-4">
@@ -100,9 +102,15 @@ async function markDone() {
       </RouterLink>
 
       <article ref="article" class="mt-2">
-        <p class="text-sm font-semibold text-primary">{{ CATEGORY[module.category] ?? module.category }}</p>
-        <h1 class="mt-1 text-2xl font-extrabold lg:text-[32px] lg:leading-10">{{ module.title }}</h1>
-        <p class="mt-2 inline-flex items-center gap-1.5 text-sm text-text-muted"><Clock :size="16" aria-hidden="true" />{{ module.reading_minutes }} menit baca</p>
+        <header
+          class="relative isolate overflow-hidden rounded-3xl border border-white/10 p-6 text-white md:p-8"
+          :style="{ background: `radial-gradient(120% 100% at 90% 0%, ${poster(module.category).from}, ${poster(module.category).to})` }"
+        >
+          <component :is="poster(module.category).icon" :size="200" class="absolute -right-8 -top-6 -z-10 opacity-15" aria-hidden="true" />
+          <p class="text-xs font-extrabold uppercase tracking-[.16em] text-white/80">{{ CATEGORY[module.category] ?? module.category }}</p>
+          <h1 :key="module.slug" v-split class="mt-2 text-3xl font-extrabold leading-tight tracking-tight lg:text-[40px]">{{ module.title }}</h1>
+          <p class="mt-3 inline-flex items-center gap-1.5 text-sm text-white/80"><Clock :size="16" aria-hidden="true" />{{ module.reading_minutes }} menit baca</p>
+        </header>
         <!-- eslint-disable-next-line vue/no-v-html -- sanitised by renderMarkdown (markdown-it html:false + DOMPurify) -->
         <div class="prose-kc mt-6" v-html="html" />
       </article>

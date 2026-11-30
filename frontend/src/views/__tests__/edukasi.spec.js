@@ -4,8 +4,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createRouter, createWebHistory, RouterView } from 'vue-router'
 
 vi.mock('@/api/modules', () => ({ getModules: vi.fn(), getModule: vi.fn(), completeModule: vi.fn() }))
+vi.mock('@/api/evaluation', () => ({ getProgress: vi.fn() }))
 
 import * as api from '@/api/modules'
+import { getProgress } from '@/api/evaluation'
 import { useAuthStore } from '@/stores/auth'
 import EdukasiView from '@/views/edukasi/EdukasiView.vue'
 import ModulView from '@/views/edukasi/ModulView.vue'
@@ -53,28 +55,66 @@ beforeEach(() => {
   api.getModules.mockImplementation(async (params) => (params?.category ? all.filter((m) => m.category === params.category) : all))
 })
 
+const rail = (w, title) => w.findAll('[data-rail]').find((r) => r.find('h2').text() === title)
+const railTitles = (w, title) => rail(w, title)?.findAll('[data-episode] h3').map((h) => h.text())
+
 describe('EdukasiView', () => {
-  it('shows one card per module and the signed-in progress', async () => {
+  it('features the first unfinished module in the hero and shows progress', async () => {
+    getProgress.mockResolvedValue({ pretest_done: true })
     const { wrapper } = await mountAt('/edukasi', true)
-    expect(wrapper.findAll('h3').map((h) => h.text())).toEqual(['Modul 1', 'Modul 2', 'Modul 3'])
+    expect(wrapper.find('[data-hero] h1').text()).toBe('Modul 1')
+    expect(wrapper.find('[data-hero] a[href="/edukasi/modul-1"]').exists()).toBe(true)
     expect(wrapper.text()).toContain('Selesai 2 dari 3 modul')
     wrapper.unmount()
   })
 
-  it('filters by the category in the URL', async () => {
-    const { wrapper } = await mountAt('/edukasi?kategori=ulasan_palsu')
-    expect(api.getModules).toHaveBeenLastCalledWith({ category: 'ulasan_palsu' })
-    expect(wrapper.findAll('h3').map((h) => h.text())).toEqual(['Modul 2'])
+  it('lists unfinished modules under "Lanjutkan belajar" for participants who started', async () => {
+    getProgress.mockResolvedValue({ pretest_done: true })
+    const { wrapper } = await mountAt('/edukasi', true)
+    expect(railTitles(wrapper, 'Lanjutkan belajar')).toEqual(['Modul 1'])
     wrapper.unmount()
   })
 
-  it('moves the category filter with arrow keys', async () => {
-    const { wrapper, router } = await mountAt('/edukasi')
-    const chips = wrapper.findAll('[role="radiogroup"] [role="radio"]')
-    expect(chips[0].text()).toBe('Semua')
-    await chips[0].trigger('keydown', { key: 'ArrowRight' })
-    await flushPromises()
-    expect(router.currentRoute.value.query.kategori).toBe('hak_konsumen')
+  it('has no "Lanjutkan belajar" rail for guests', async () => {
+    const { wrapper } = await mountAt('/edukasi')
+    expect(rail(wrapper, 'Lanjutkan belajar')).toBeUndefined()
+    expect(wrapper.find('[data-hero] h1').text()).toBe('Modul 1')
+    wrapper.unmount()
+  })
+
+  it('gives each category its own rail', async () => {
+    const { wrapper } = await mountAt('/edukasi')
+    expect(railTitles(wrapper, 'Hak Konsumen')).toEqual(['Modul 1'])
+    expect(railTitles(wrapper, 'Ulasan Palsu')).toEqual(['Modul 2'])
+    expect(railTitles(wrapper, 'Toko Berisiko')).toEqual(['Modul 3'])
+    expect(rail(wrapper, 'Cara Komplain')).toBeUndefined() // empty categories are skipped
+    expect(rail(wrapper, 'Alat untukmu').find('a[href="/cek-toko"]').exists()).toBe(true)
+    wrapper.unmount()
+  })
+
+  it('locks modules until the pre-test is done', async () => {
+    getProgress.mockResolvedValue({ pretest_done: false })
+    const { wrapper } = await mountAt('/edukasi', true)
+    expect(wrapper.text()).toContain('Kerjakan pre-test dulu')
+    expect(rail(wrapper, 'Hak Konsumen').find('[data-episode] a').exists()).toBe(false)
+    expect(rail(wrapper, 'Lanjutkan belajar')).toBeUndefined()
+    wrapper.unmount()
+  })
+
+  it('shows summaries without hover on touch screens', async () => {
+    window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} })
+    const { wrapper } = await mountAt('/edukasi')
+    expect(wrapper.find('[data-episode]').classes()).toContain('is-touch')
+    wrapper.unmount()
+  })
+
+  it('scrolls a rail with its next button', async () => {
+    const { wrapper } = await mountAt('/edukasi')
+    const list = rail(wrapper, 'Alat untukmu').find('ul').element
+    list.scrollBy = vi.fn()
+    Object.defineProperty(list, 'clientWidth', { value: 600 })
+    await rail(wrapper, 'Alat untukmu').find('[data-next]').trigger('click')
+    expect(list.scrollBy).toHaveBeenCalledWith({ left: 540, behavior: 'smooth' })
     wrapper.unmount()
   })
 })
