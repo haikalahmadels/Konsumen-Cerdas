@@ -12,7 +12,6 @@ import DateRangeFilter from '@/components/DateRangeFilter.vue'
 import Skeleton from '@/components/Skeleton.vue'
 import StatCard from '@/components/StatCard.vue'
 import { useRangeQuery } from '@/composables/useRangeQuery'
-import { useTheme } from '@/composables/useTheme'
 import { chartTheme } from '@/design/chartTheme'
 
 ChartJS.register(BarElement, CategoryScale, LinearScale, Tooltip, Legend)
@@ -21,7 +20,6 @@ const COMPETENCY = { toko_berisiko: 'Toko berisiko', ulasan_palsu: 'Ulasan palsu
 const GAIN = { tinggi: 'Tinggi (≥ 0,7)', sedang: 'Sedang (0,3–0,7)', rendah: 'Rendah (< 0,3)' }
 
 const range = useRangeQuery()
-const { isDark } = useTheme()
 const stats = ref(null)
 const error = ref('')
 const retryable = ref(true) // a 422 means the range itself is invalid: retrying the same one cannot help
@@ -42,7 +40,7 @@ async function load() {
 watch(range, load, { immediate: true })
 
 const num = (n, dp = 1) => new Intl.NumberFormat('id-ID', { maximumFractionDigits: dp }).format(n)
-const theme = computed(() => chartTheme(isDark.value))
+const theme = computed(() => chartTheme())
 const ev = computed(() => stats.value?.evaluation)
 
 const funnel = computed(() => {
@@ -141,7 +139,7 @@ const simFlags = computed(() => (sim.value?.most_missed_red_flags ?? []).map((f)
           <p class="text-sm text-text-muted">
             Skor 0–100 per kompetensi. Rata-rata keseluruhan: pre {{ cell(ev.avg_pretest) }}, post {{ cell(ev.avg_posttest) }}.
           </p>
-          <div class="h-72"><Bar :key="String(isDark)" :data="compData" :options="compOptions" /></div>
+          <div class="h-72"><Bar :data="compData" :options="compOptions" /></div>
         </ChartPanel>
 
         <ChartPanel

@@ -50,27 +50,6 @@ const CountStat = defineComponent({
   },
 })
 
-// Hero scroll → particles gather into the shield.
-const hero = ref(null)
-const gather = ref(0)
-const fade = ref(1)
-let frame = 0
-const onScroll = () => {
-  if (frame) return
-  frame = requestAnimationFrame(() => {
-    frame = 0
-    const height = hero.value?.offsetHeight || 1
-    const y = window.scrollY
-    gather.value = Math.min(1, y / (height * 0.4))
-    fade.value = Math.max(0, Math.min(1, 1 - (y - height * 0.6) / (height * 0.5)))
-  })
-}
-onMounted(() => window.addEventListener('scroll', onScroll, { passive: true }))
-onBeforeUnmount(() => {
-  window.removeEventListener('scroll', onScroll)
-  cancelAnimationFrame(frame)
-})
-
 const tools = [
   { to: '/cek-toko', icon: ShieldCheck, title: 'Cek Toko', text: 'Enam pertanyaan singkat, satu skor risiko, dan alasan yang jelas sebelum kamu membayar.', cta: 'Mulai cek', featured: true },
   { to: '/simulasi', icon: MessageSquareText, title: 'Simulasi ulasan', text: 'Tebak 10 ulasan: asli atau palsu? Lihat tanda yang terlewat.', cta: 'Latihan' },
@@ -89,7 +68,7 @@ const steps = [
     <!-- HERO -->
     <section ref="hero" class="relative isolate flex min-h-[calc(100dvh-4rem)] items-center overflow-hidden" aria-labelledby="home-title">
       <div class="absolute inset-0 -z-10 bg-[radial-gradient(1000px_560px_at_72%_40%,color-mix(in_srgb,var(--primary)_22%,transparent),transparent_65%)]" aria-hidden="true" />
-      <ParticleShield :progress="gather" :fade="fade" class="-z-10" />
+      <ParticleShield class="-z-10" />
       <div class="mx-auto w-full max-w-[1120px] px-4 py-16 md:px-6 lg:px-8">
         <div class="max-w-[620px]">
           <div v-reveal class="flex items-center gap-3">
@@ -128,7 +107,7 @@ const steps = [
           <RouterLink
             v-spotlight
             :to="t.to"
-            class="group relative flex h-full flex-col gap-3 rounded-[22px] border border-border bg-surface/70 p-6 backdrop-blur-sm transition-[transform,border-color,box-shadow] duration-[var(--dur-base)] hover:-translate-y-1 hover:border-primary/40 hover:shadow-raised"
+            class="group relative flex h-full flex-col gap-3 rounded-[22px] border border-border bg-surface/90 p-6 transition-[transform,border-color,box-shadow] duration-[var(--dur-base)] hover:-translate-y-1 hover:border-primary/40 hover:shadow-raised"
             :class="t.featured ? 'light-border md:p-8' : ''"
           >
             <span class="inline-flex size-12 items-center justify-center rounded-2xl bg-primary/12 text-primary transition-transform duration-[var(--dur-base)] group-hover:scale-110 group-hover:-rotate-6">

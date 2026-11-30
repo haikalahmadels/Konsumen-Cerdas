@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { contrastRatio } from '@/design/contrast'
-import { dark, light } from '@/design/tokens'
+import { dark } from '@/design/tokens'
 
 describe('contrastRatio', () => {
   it('matches the WCAG value for white on primary', () => {
@@ -21,10 +21,7 @@ const textPairs = [
   ['error', 'surface'],
 ]
 
-describe.each([
-  ['light', light],
-  ['dark', dark],
-])('%s theme text contrast', (_name, t) => {
+describe.each([['dark', dark]])('%s theme text contrast', (_name, t) => {
   it.each(textPairs)('%s on %s is at least 4.5:1', (fg, bg) => {
     expect(contrastRatio(t[fg], t[bg])).toBeGreaterThanOrEqual(4.5)
   })
@@ -38,10 +35,7 @@ describe('main.css mirrors tokens.js', () => {
   const css = readFileSync(resolve(process.cwd(), 'src/assets/main.css'), 'utf8')
   const block = (selector) => css.slice(css.indexOf(`${selector} {`), css.indexOf('}', css.indexOf(`${selector} {`)))
 
-  it.each([
-    [':root', light],
-    ['.dark', dark],
-  ])('%s defines every token with the same value', (selector, t) => {
+  it.each([[':root', dark]])('%s defines every token with the same value', (selector, t) => {
     const body = block(selector)
     for (const [name, value] of Object.entries(t)) {
       expect(body).toContain(`--${name}: ${value};`)

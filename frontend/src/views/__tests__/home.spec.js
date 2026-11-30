@@ -72,7 +72,7 @@ describe('ParticleShield', () => {
   it('shows the static shield without WebGL and never loads three', async () => {
     deps.hasWebGL = () => false
     deps.createShield = vi.fn()
-    const w = mount(ParticleShield, { props: { progress: 0 } })
+    const w = mount(ParticleShield)
     await flushPromises()
     expect(w.find('[data-static-shield]').exists()).toBe(true)
     expect(deps.createShield).not.toHaveBeenCalled()
@@ -83,29 +83,41 @@ describe('ParticleShield', () => {
     useReducedMotion().value = true
     deps.hasWebGL = () => true
     deps.createShield = vi.fn()
-    const w = mount(ParticleShield, { props: { progress: 0 } })
+    const w = mount(ParticleShield)
     await flushPromises()
     expect(w.find('[data-static-shield]').exists()).toBe(true)
     expect(deps.createShield).not.toHaveBeenCalled()
   })
 
-  it('starts the scene, forwards progress and disposes it on unmount', async () => {
-    const scene = { setProgress: vi.fn(), dispose: vi.fn() }
+  it('starts the scene, follows the page scroll without re-rendering, and disposes it on unmount', async () => {
+    const scene = { setProgress: vi.fn(), setRunning: vi.fn(), dispose: vi.fn() }
     deps.hasWebGL = () => true
     deps.createShield = vi.fn().mockResolvedValue(scene)
-    const w = mount(ParticleShield, { props: { progress: 0 } })
+    const w = mount(ParticleShield, { attachTo: document.body })
     await flushPromises()
     expect(deps.createShield).toHaveBeenCalledWith(w.find('canvas').element, expect.objectContaining({ count: expect.any(Number) }))
-    await w.setProps({ progress: 0.6 })
-    expect(scene.setProgress).toHaveBeenLastCalledWith(0.6)
+    const renders = vi.fn()
+    w.vm.$.update = renders // a scroll must not schedule a Vue render
+    window.innerHeight = 800
+    window.scrollY = 160
+    window.dispatchEvent(new Event('scroll'))
+    await new Promise((r) => requestAnimationFrame(r))
+    expect(scene.setProgress).toHaveBeenLastCalledWith(0.5) // 160 / (800 * 0.4)
+    expect(renders).not.toHaveBeenCalled()
+    window.scrollY = 2000 // hero long gone: hidden and paused
+    window.dispatchEvent(new Event('scroll'))
+    await new Promise((r) => requestAnimationFrame(r))
+    expect(w.element.style.opacity).toBe('0')
+    expect(scene.setRunning).toHaveBeenLastCalledWith(false)
     w.unmount()
     expect(scene.dispose).toHaveBeenCalled()
+    window.scrollY = 0
   })
 
   it('falls back to the static shield when the scene fails to start', async () => {
     deps.hasWebGL = () => true
     deps.createShield = vi.fn().mockRejectedValue(new Error('context lost'))
-    const w = mount(ParticleShield, { props: { progress: 0 } })
+    const w = mount(ParticleShield)
     await flushPromises()
     expect(w.find('[data-static-shield]').exists()).toBe(true)
   })

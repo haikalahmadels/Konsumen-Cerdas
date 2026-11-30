@@ -45,7 +45,7 @@ function shieldPoints(step = 3) {
 }
 
 export function createShield(canvas, { count, offsetX = 2.6 }) {
-  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' })
+  const renderer = new WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'low-power' })
   const camera = new PerspectiveCamera(55, 1, 0.1, 100)
   camera.position.z = 9
   const scene = new Scene()
@@ -94,7 +94,7 @@ export function createShield(canvas, { count, offsetX = 2.6 }) {
     const w = canvas.clientWidth
     const h = canvas.clientHeight
     if (!w || !h) return
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25)) // full-screen canvas: fill rate matters more than crispness of glowing dots
     renderer.setSize(w, h, false)
     camera.aspect = w / h
     camera.updateProjectionMatrix()

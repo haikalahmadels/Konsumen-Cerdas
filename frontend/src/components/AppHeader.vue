@@ -3,7 +3,6 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import AppLogo from './AppLogo.vue'
 import BaseButton from './BaseButton.vue'
-import ThemeToggle from './ThemeToggle.vue'
 import { useAuthStore } from '@/stores/auth'
 
 const route = useRoute()
@@ -72,7 +71,6 @@ onBeforeUnmount(() => {
         </ul>
       </nav>
       <div class="flex items-center gap-2">
-        <div class="hidden lg:block"><ThemeToggle compact /></div>
         <BaseButton v-if="auth.role === 'guest'" to="/masuk" variant="secondary">Masuk</BaseButton>
         <BaseButton v-else to="/akun" variant="ghost">Akun</BaseButton>
       </div>

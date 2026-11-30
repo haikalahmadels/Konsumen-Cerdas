@@ -49,7 +49,7 @@ describe('DashboardAdminView', () => {
     const w = await mountView()
     const bar = w.findComponent({ name: 'Bar' })
     expect(bar.props('data').datasets.map((d) => d.label)).toEqual(['Pre-test', 'Post-test'])
-    expect(bar.props('data').datasets.map((d) => d.backgroundColor)).toEqual(chartTheme(document.documentElement.classList.contains('dark')).series)
+    expect(bar.props('data').datasets.map((d) => d.backgroundColor)).toEqual(chartTheme().series)
     const panel = w.findAll('section').find((s) => s.find('h2').text() === 'Rata-rata pre-test vs post-test')
     await panel.find('button').trigger('click')
     expect(panel.findAll('tbody tr')[0].text()).toBe('Toko berisiko48,280,5')

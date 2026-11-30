@@ -12,14 +12,12 @@ import SeedDataBadge from '@/components/SeedDataBadge.vue'
 import Skeleton from '@/components/Skeleton.vue'
 import StatCard from '@/components/StatCard.vue'
 import { useRangeQuery } from '@/composables/useRangeQuery'
-import { useTheme } from '@/composables/useTheme'
 import { chartTheme } from '@/design/chartTheme'
 import { RISK_META } from '@/design/risk'
 
 ChartJS.register(LineElement, PointElement, CategoryScale, LinearScale, Tooltip, Legend)
 
 const range = useRangeQuery()
-const { isDark } = useTheme()
 const stats = ref(null)
 const error = ref('')
 const retryable = ref(true) // a 422 means the range itself is invalid: retrying the same one cannot help
@@ -46,7 +44,7 @@ const monthLabel = (ym) => {
 }
 
 const total = computed(() => stats.value?.summary.total_assessments ?? 0)
-const theme = computed(() => chartTheme(isDark.value))
+const theme = computed(() => chartTheme())
 
 const risk = computed(() =>
   (stats.value?.risk_distribution ?? []).map((r) => {
@@ -139,7 +137,7 @@ const fraudModes = computed(() => (stats.value?.top_fraud_modes ?? []).map((f) =
           :rows="trend.map((m) => [monthLabel(m.month), m.assessments, ...(hasReports ? [m.reports] : [])])"
           :empty="total === 0"
         >
-          <div class="h-64"><Line :key="String(isDark)" :data="trendData" :options="trendOptions" /></div>
+          <div class="h-64"><Line :data="trendData" :options="trendOptions" /></div>
         </ChartPanel>
 
         <ChartPanel

@@ -1,6 +1,5 @@
 <script setup>
 import { RouterLink } from 'vue-router'
-import ThemeToggle from './ThemeToggle.vue'
 </script>
 
 <template>
@@ -11,8 +10,6 @@ import ThemeToggle from './ThemeToggle.vue'
         <li><RouterLink to="/statistik" class="inline-flex min-h-11 items-center px-2 text-text-muted hover:text-text">Statistik</RouterLink></li>
         <li><RouterLink to="/kebijakan-privasi" class="inline-flex min-h-11 items-center px-2 text-text-muted hover:text-text">Kebijakan Privasi</RouterLink></li>
       </ul>
-      <!-- below lg the header has no room for the theme switch, so it lives here -->
-      <div class="lg:hidden"><ThemeToggle /></div>
     </div>
   </footer>
 </template>

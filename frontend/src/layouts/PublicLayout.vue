@@ -15,7 +15,7 @@ const calm = computed(() => !!route.meta.calm)
 
 <template>
   <div class="relative isolate flex min-h-dvh flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0 md:pt-16">
-    <AmbientBackdrop v-if="!calm" />
+    <AmbientBackdrop v-if="!calm && route.meta.ambient !== false" />
     <ScrollProgress v-if="route.meta.progress" />
     <a href="#konten" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-surface focus:p-3">Lewati ke konten</a>
     <AppHeader />

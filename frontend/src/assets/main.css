@@ -3,43 +3,6 @@
 
 /* Values mirror src/design/tokens.js (DESIGN_SYSTEM §2). */
 :root {
-  --bg: #F2F8F6;
-  --surface: #FFFFFF;
-  --surface-muted: #E4F2EE;
-  --border: #DCEBE7;
-  --text: #163B36;
-  --text-muted: #4A6662;
-  --primary: #1F7A6C;
-  --on-primary: #FFFFFF;
-  --primary-soft: #8FC9BC;
-  --accent: #F2A65A;
-  --focus: #1F7A6C;
-  --error: #8E3B6B;
-  --risk-low: #24693F;
-  --risk-low-bg: #E2F3E9;
-  --risk-low-shape: #4FB37A;
-  --risk-mid: #8A5A00;
-  --risk-mid-bg: #FFF3CF;
-  --risk-mid-shape: #E8B93A;
-  --risk-high: #A4501A;
-  --risk-high-bg: #FFE9D6;
-  --risk-high-shape: #E98B4A;
-
-  --shadow-card-value: 0 2px 8px rgb(22 59 54 / .06);
-  --shadow-raised-value: 0 8px 24px rgb(22 59 54 / .10);
-
-  --dur-micro: 150ms;
-  --dur-base: 250ms;
-  --dur-enter: 400ms;
-  --dur-gauge: 1400ms;
-  --ease-enter: cubic-bezier(.2, .8, .2, 1);
-  /* Kiko keeps the same eye/ink colors in both themes (DESIGN_SYSTEM §8.2) */
-  --kiko-eye: #FFFFFF;
-  --kiko-ink: #163B36;
-  color-scheme: light;
-}
-
-.dark {
   --bg: #06171A;
   --surface: #0E2629;
   --surface-muted: #14323A;
@@ -61,10 +24,21 @@
   --risk-high: #F4A672;
   --risk-high-bg: #14323A;
   --risk-high-shape: #F4A672;
+
   --shadow-card-value: 0 0 0 1px rgb(143 211 197 / .07), 0 18px 40px -24px rgb(0 0 0 / .75);
   --shadow-raised-value: 0 0 0 1px rgb(143 211 197 / .12), 0 24px 60px -24px rgb(0 0 0 / .85), 0 0 40px -12px rgb(92 196 176 / .25);
-  color-scheme: dark;
+
+  --dur-micro: 150ms;
+  --dur-base: 250ms;
+  --dur-enter: 400ms;
+  --dur-gauge: 1400ms;
+  --ease-enter: cubic-bezier(.2, .8, .2, 1);
+  /* Kiko keeps the same eye/ink colors in both themes (DESIGN_SYSTEM §8.2) */
+  --kiko-eye: #FFFFFF;
+  --kiko-ink: #163B36;
+  color-scheme: light;
 }
+
 
 @theme inline {
   --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
@@ -152,9 +126,6 @@
   background: linear-gradient(90deg, var(--primary), #D8FFF6 45%, var(--accent));
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
-:root:not(.dark) .text-glow, :root:not(.dark) .text-glow .split-word > span {
-  background-image: linear-gradient(90deg, var(--primary), #2E9C88 50%, #B5651D);
-}
 
 /* v-spotlight: light that follows the pointer */
 .spotlight { position: relative; isolation: isolate; }
@@ -196,7 +167,6 @@
 /* primary button glow (UI Sinematik) */
 .btn-glow { background-image: linear-gradient(135deg, color-mix(in srgb, var(--primary) 80%, white), var(--primary)); box-shadow: 0 0 0 1px rgb(143 211 197 / .35), 0 14px 34px -16px var(--primary); }
 .btn-glow:hover { box-shadow: 0 0 0 1px rgb(143 211 197 / .5), 0 18px 40px -14px var(--primary); }
-:root:not(.dark) .btn-glow { background-image: none; box-shadow: 0 10px 24px -14px var(--primary); }
 
 /* page transition (PublicLayout); calm routes skip it */
 .page-enter-active { transition: opacity 420ms var(--ease-enter), transform 420ms var(--ease-enter); }

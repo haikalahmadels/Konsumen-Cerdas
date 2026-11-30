@@ -3,7 +3,6 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ShieldCheck } from 'lucide-vue-next'
 import BaseButton from '@/components/BaseButton.vue'
-import ThemeToggle from '@/components/ThemeToggle.vue'
 import EvaluationChecklist from '@/components/EvaluationChecklist.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useProgressStore } from '@/stores/progress'
@@ -48,11 +47,6 @@ async function logout() {
       <BaseButton variant="secondary" size="lg" block to="/akun/laporan">Laporan saya</BaseButton>
       <BaseButton v-if="auth.isAdmin" variant="secondary" size="lg" block to="/admin">Panel admin</BaseButton>
     </nav>
-
-    <section class="rounded-lg bg-surface p-6 shadow-card dark:border dark:border-border" aria-labelledby="akun-tema">
-      <h2 id="akun-tema" class="mb-3 font-bold">Tema tampilan</h2>
-      <ThemeToggle />
-    </section>
 
     <BaseButton variant="secondary" size="lg" block :loading="busy" @click="logout">Keluar</BaseButton>
   </div>

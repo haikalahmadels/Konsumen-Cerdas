@@ -1,59 +1,67 @@
 <script setup>
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useReducedMotion } from '@/composables/useReducedMotion'
 import { deps } from '@/design/particleShield'
 
 // Home hero backdrop: Three.js particles (lazy) or, without WebGL / with reduced motion, a static shield.
-// fixed: stays on screen while the hero scrolls; `fade` (1 → 0) hides it and pauses rendering when it is gone
-const props = defineProps({ progress: { type: Number, default: 0 }, fade: { type: Number, default: 1 } })
-
-const canvas = ref(null)
+// Fixed to the viewport while the hero (its parent) scrolls: particles gather into the shield over the first 40% of
+// the hero, then fade out and stop rendering. Scroll is handled outside Vue's reactivity (direct DOM writes, one
+// rAF per frame) so scrolling never re-renders the page.
 const root = ref(null)
+const canvas = ref(null)
 const live = ref(false)
 let scene = null
 let disposed = false
-let io = null
+let frame = 0
+let running = true
 
-const onVisibility = () => scene?.setRunning?.(!document.hidden)
+function applyScroll() {
+  frame = 0
+  const el = root.value
+  if (!el) return
+  const height = el.parentElement?.offsetHeight || window.innerHeight || 1
+  const y = window.scrollY
+  const fade = Math.max(0, Math.min(1, 1 - (y - height * 0.6) / (height * 0.5)))
+  el.style.opacity = String(fade)
+  el.style.visibility = fade > 0 ? 'visible' : 'hidden'
+  scene?.setProgress(Math.min(1, y / (height * 0.4)))
+  const on = fade > 0 && !document.hidden
+  if (on !== running) {
+    running = on
+    scene?.setRunning?.(on)
+  }
+}
+const onScroll = () => {
+  if (!frame) frame = requestAnimationFrame(applyScroll)
+}
 
 onMounted(async () => {
+  window.addEventListener('scroll', onScroll, { passive: true })
+  document.addEventListener('visibilitychange', onScroll)
   if (useReducedMotion().value || !deps.hasWebGL()) return
   live.value = true
   try {
-    const s = await deps.createShield(canvas.value, { count: window.innerWidth < 768 ? 1200 : 3200 })
+    const s = await deps.createShield(canvas.value, { count: window.innerWidth < 768 ? 1000 : 2200 })
     if (disposed) return s.dispose()
     scene = s
-    scene.setProgress(props.progress)
-    document.addEventListener('visibilitychange', onVisibility)
-    if (typeof IntersectionObserver !== 'undefined') {
-      io = new IntersectionObserver(([e]) => scene?.setRunning?.(e.isIntersecting && !document.hidden))
-      io.observe(root.value)
-    }
+    applyScroll()
   } catch {
     live.value = false // context lost or GPU blocked: keep the page usable with the static shield
   }
 })
 
-watch(
-  () => props.progress,
-  (p) => scene?.setProgress(p),
-)
-watch(
-  () => props.fade > 0,
-  (on) => scene?.setRunning?.(on && !document.hidden),
-)
-
 onBeforeUnmount(() => {
   disposed = true
-  io?.disconnect()
-  document.removeEventListener('visibilitychange', onVisibility)
+  cancelAnimationFrame(frame)
+  window.removeEventListener('scroll', onScroll)
+  document.removeEventListener('visibilitychange', onScroll)
   scene?.dispose()
   scene = null
 })
 </script>
 
 <template>
-  <div ref="root" aria-hidden="true" class="pointer-events-none fixed inset-0" :style="{ opacity: fade, visibility: fade > 0 ? 'visible' : 'hidden' }">
+  <div ref="root" aria-hidden="true" class="pointer-events-none fixed inset-0 will-change-[opacity]">
     <canvas v-show="live" ref="canvas" class="h-full w-full" />
     <svg v-if="!live" data-static-shield viewBox="0 0 200 200" class="absolute right-[6%] top-1/2 hidden h-[62%] -translate-y-1/2 opacity-70 md:block">
       <defs>

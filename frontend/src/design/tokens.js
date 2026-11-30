@@ -1,28 +1,4 @@
-// Color tokens from docs/DESIGN_SYSTEM.md §2. main.css mirrors these values (guarded by contrast.spec.js).
-export const light = {
-  bg: '#F2F8F6',
-  surface: '#FFFFFF',
-  'surface-muted': '#E4F2EE',
-  border: '#DCEBE7',
-  text: '#163B36',
-  'text-muted': '#4A6662',
-  primary: '#1F7A6C',
-  'on-primary': '#FFFFFF',
-  'primary-soft': '#8FC9BC',
-  accent: '#F2A65A',
-  focus: '#1F7A6C',
-  error: '#8E3B6B',
-  'risk-low': '#24693F',
-  'risk-low-bg': '#E2F3E9',
-  'risk-low-shape': '#4FB37A',
-  'risk-mid': '#8A5A00',
-  'risk-mid-bg': '#FFF3CF',
-  'risk-mid-shape': '#E8B93A',
-  'risk-high': '#A4501A',
-  'risk-high-bg': '#FFE9D6',
-  'risk-high-shape': '#E98B4A',
-}
-
+// Colour tokens (dark "Malam Teduh" is the only theme). main.css mirrors these values (guarded by contrast.spec.js).
 export const dark = {
   bg: '#06171A',
   surface: '#0E2629',

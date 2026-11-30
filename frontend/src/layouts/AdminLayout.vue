@@ -3,7 +3,6 @@ import { ref } from 'vue'
 import { RouterLink, RouterView } from 'vue-router'
 import { Menu, X } from 'lucide-vue-next'
 import AppLogo from '@/components/AppLogo.vue'
-import ThemeToggle from '@/components/ThemeToggle.vue'
 import ToastHost from '@/components/ToastHost.vue'
 
 // Links are filled in by the admin feature plan; layout only (no Kiko, function first).
@@ -28,7 +27,6 @@ const open = ref(false)
           </li>
         </ul>
       </nav>
-      <div class="mt-6"><ThemeToggle compact /></div>
     </aside>
     <main class="flex-1 p-4 md:p-6"><RouterView /></main>
     <ToastHost />

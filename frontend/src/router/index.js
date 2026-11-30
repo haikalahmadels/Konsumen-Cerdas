@@ -4,7 +4,7 @@ import { useAuthStore } from '@/stores/auth'
 import { authGuard } from './guards'
 
 const publicChildren = [
-  { path: '', name: 'home', component: () => import('@/views/HomeView.vue'), meta: { fullBleed: true } },
+  { path: '', name: 'home', component: () => import('@/views/HomeView.vue'), meta: { fullBleed: true, ambient: false } },
   { path: 'masuk', name: 'login', component: () => import('@/views/auth/LoginView.vue'), meta: { guestOnly: true, title: 'Masuk' } },
   { path: 'daftar', name: 'register', component: () => import('@/views/auth/RegisterView.vue'), meta: { guestOnly: true, title: 'Daftar' } },
   { path: 'akun', name: 'account', component: () => import('@/views/AccountView.vue'), meta: { requiresAuth: true, title: 'Akun' } },

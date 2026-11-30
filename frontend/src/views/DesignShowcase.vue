@@ -4,7 +4,6 @@ import { Bar } from 'vue-chartjs'
 import { BarElement, CategoryScale, Chart as ChartJS, LinearScale, Tooltip } from 'chart.js'
 import { light } from '@/design/tokens'
 import { chartTheme } from '@/design/chartTheme'
-import { useTheme } from '@/composables/useTheme'
 import { useToast } from '@/composables/useToast'
 import BaseButton from '@/components/BaseButton.vue'
 import BaseCard from '@/components/BaseCard.vue'
@@ -20,12 +19,10 @@ import EmptyState from '@/components/EmptyState.vue'
 import KikoMascot from '@/components/KikoMascot.vue'
 import Disclaimer from '@/components/Disclaimer.vue'
 import SeedDataBadge from '@/components/SeedDataBadge.vue'
-import ThemeToggle from '@/components/ThemeToggle.vue'
 import RiskResultDemo from './demo/RiskResultDemo.vue'
 
 ChartJS.register(BarElement, CategoryScale, LinearScale, Tooltip)
 
-const { isDark } = useTheme()
 const { show } = useToast()
 const tokenNames = Object.keys(light)
 const type = [
@@ -47,7 +44,7 @@ const dist = [
   { level: 'Tinggi', key: 'tinggi', count: 60 },
 ]
 const chartData = computed(() => {
-  const t = chartTheme(isDark.value)
+  const t = chartTheme()
   return {
     labels: dist.map((d) => d.level),
     // single series = one hue (dataviz); risk identity comes from the labels, not colour
@@ -55,7 +52,7 @@ const chartData = computed(() => {
   }
 })
 const chartOptions = computed(() => {
-  const t = chartTheme(isDark.value)
+  const t = chartTheme()
   // one series: no legend box (the panel title names it); recessive grid
   return {
     indexAxis: 'y',
@@ -76,7 +73,6 @@ const chartOptions = computed(() => {
         <h1 class="text-2xl font-extrabold lg:text-[32px] lg:leading-10">Design System · Teduh</h1>
         <p class="text-text-muted">Semua komponen KonsumenCerdas. Halaman ini hanya ada saat development.</p>
       </div>
-      <ThemeToggle />
     </header>
 
     <section v-reveal aria-labelledby="s-warna">
@@ -187,7 +183,7 @@ const chartOptions = computed(() => {
     <section v-reveal aria-labelledby="s-chart">
       <h2 id="s-chart" class="mb-3 text-xl font-bold">Grafik</h2>
       <div class="mx-auto max-w-xs">
-        <Bar :key="isDark" :data="chartData" :options="chartOptions" aria-hidden="true" />
+        <Bar :data="chartData" :options="chartOptions" aria-hidden="true" />
       </div>
       <table class="sr-only">
         <caption>Distribusi tingkat risiko</caption>
