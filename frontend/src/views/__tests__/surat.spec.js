@@ -18,7 +18,7 @@ import SuratView from '@/views/surat/SuratView.vue'
 import { fieldFor } from '@/composables/placeholderFields'
 
 const templates = [
-  { id: 1, name: 'Barang tidak dikirim', target: 'penjual', legal_basis: 'UU No. 8 Tahun 1999 Pasal 4', placeholders: ['nama_toko', 'nomor_pesanan', 'kronologi', 'nama_pengirim', 'kolom_khusus'] },
+  { id: 1, name: 'Barang tidak dikirim', target: 'penjual', legal_basis: 'UU No. 8 Tahun 1999 Pasal 4', placeholders: ['nama_toko', 'nomor_pesanan', 'nominal', 'kronologi', 'nama_pengirim', 'kolom_khusus'] },
   { id: 2, name: 'Ke BPSK', target: 'lembaga', legal_basis: 'UU No. 8 Tahun 1999 Pasal 45', placeholders: ['kota_bpsk', 'nama_pengirim'] },
 ]
 const letter = { subject: 'Komplain Pesanan A1', body: 'Kepada Yth.\nToko A', disclaimer: 'Surat ini adalah template bantu, bukan nasihat hukum.', missing_placeholders: ['kronologi', 'nama_pengirim'] }
@@ -89,6 +89,16 @@ describe('SuratView', () => {
     const { wrapper, router } = await mountAt({ langkah: 3 })
     expect(router.currentRoute.value.query.langkah).toBeUndefined()
     await chooseTemplate(wrapper, router)
+  })
+
+  it('keeps only digits in the transaction value', async () => {
+    const { wrapper, router } = await mountAt()
+    await chooseTemplate(wrapper, router)
+    const input = wrapper.find('#surat-nominal')
+    await input.setValue('Rp 350.000,- ')
+    expect(input.element.value).toBe('350000')
+    await input.setValue('Contoh Isian')
+    expect(input.element.value).toBe('')
   })
 
   it('renders only the template fields of each step, unknown ones on step 4', async () => {

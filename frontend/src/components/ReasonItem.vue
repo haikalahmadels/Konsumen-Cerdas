@@ -3,6 +3,7 @@ import { CircleCheck, TriangleAlert } from 'lucide-vue-next'
 
 defineProps({
   variant: { type: String, default: 'warning' }, // warning | positive
+  label: { type: String, default: '' }, // the question, shown small above the answer
   title: { type: String, required: true },
   text: { type: String, default: '' },
 })
@@ -17,6 +18,7 @@ defineProps({
       <component :is="variant === 'warning' ? TriangleAlert : CircleCheck" :size="16" aria-hidden="true" />
     </span>
     <div class="text-sm">
+      <p v-if="label" class="text-xs text-text-muted">{{ label }}</p>
       <p class="font-bold">{{ title }}</p>
       <p v-if="text" class="text-text-muted">{{ text }}</p>
     </div>

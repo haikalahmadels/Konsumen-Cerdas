@@ -39,7 +39,12 @@ class ComplaintLetterService
                 return $m[0];
             }
 
-            return $value($name) === '' ? self::MISSING : $value($name);
+            if ($value($name) === '') {
+                return self::MISSING;
+            }
+
+            // the request only lets digits through; the letter reads them as Rupiah with thousand separators
+            return $name === 'nominal' && ctype_digit($value($name)) ? number_format((int) $value($name), 0, ',', '.') : $value($name);
         }, $template->body);
 
         $subject = 'Komplain';

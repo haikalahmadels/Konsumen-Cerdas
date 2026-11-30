@@ -28,6 +28,12 @@ it('fills values and marks missing ones', function () {
         ->and($out['disclaimer'])->toBe(ComplaintLetterService::DISCLAIMER);
 });
 
+it('writes the transaction value with thousand separators', function () {
+    $tpl = new ComplaintTemplate(['name' => 'Uji', 'target' => 'penjual', 'body' => 'Nilai: Rp{{nominal}}']);
+    expect($this->svc->render($tpl, ['nominal' => '1350000'])['body'])->toBe('Nilai: Rp1.350.000')
+        ->and($this->svc->render($tpl, ['nominal' => ''])['body'])->toBe('Nilai: Rp[belum diisi]');
+});
+
 it('keeps template syntax inside values literal', function () {
     $out = $this->svc->render($this->tpl, ['nama_toko' => '{{nama_pengirim}}', 'nama_pengirim' => 'Rina']);
     expect($out['body'])->toStartWith('Kepada {{nama_pengirim}}');

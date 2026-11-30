@@ -6,7 +6,7 @@ const FIELDS = {
   nomor_pesanan: { label: 'Nomor pesanan', step: 2, type: 'text', hint: 'Ada di rincian pesanan atau invoice.' },
   tanggal_transaksi: { label: 'Tanggal transaksi', step: 2, type: 'text', hint: 'Contoh: 20 November 2026.' },
   nama_produk: { label: 'Nama produk', step: 2, type: 'text', hint: '' },
-  nominal: { label: 'Nilai transaksi (Rp)', step: 2, type: 'text', hint: 'Angka saja, contoh: 350000.', inputmode: 'numeric' },
+  nominal: { label: 'Nilai transaksi (Rp)', step: 2, type: 'text', hint: 'Angka saja, contoh: 350000.', inputmode: 'numeric', digits: true },
   metode_pembayaran: { label: 'Metode pembayaran', step: 2, type: 'text', hint: 'Contoh: transfer virtual account, dompet digital.' },
   kota_bpsk: { label: 'Kota BPSK tujuan', step: 2, type: 'text', hint: 'BPSK di kota atau kabupaten tempat kamu tinggal.' },
   jenis_masalah: { label: 'Jenis masalah', step: 3, type: 'text', hint: 'Singkat, contoh: Barang tidak dikirim.' },

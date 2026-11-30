@@ -65,6 +65,8 @@ it('rejects bad form data', function (array $form, string $field) {
     'unknown key' => [['tanggal_lahir' => 'x'], 'form_data'],
     'non-string' => [['nama_pengirim' => ['a']], 'form_data.nama_pengirim'],
     'too long' => [['kronologi' => str_repeat('a', 1001)], 'form_data.kronologi'],
+    'value not a number' => [['nominal' => 'Contoh Isian'], 'form_data.nominal'],
+    'value with separators' => [['nominal' => '350.000'], 'form_data.nominal'],
 ]);
 
 it('rejects inactive, deleted or missing templates', function () {

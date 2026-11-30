@@ -55,8 +55,14 @@ function payload() {
 }
 
 function setField(name, value) {
-  form[name] = value
+  const clean = fieldFor(name).digits ? value.replace(/\D/g, '') : value
+  form[name] = clean
   dirty.value = true
+  // a dropped character leaves the model unchanged, so Vue would not repaint the input: sync it by hand
+  if (clean !== value) nextTick(() => {
+    const el = document.getElementById(`surat-${name}`)
+    if (el) el.value = clean
+  })
 }
 
 watch(target, (t) => {

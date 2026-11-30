@@ -44,6 +44,11 @@ class ComplaintLetterRequest extends FormRequest
                 return;
             }
             $form = $this->input('form_data');
+            // the letter prints this as Rupiah with thousand separators, so only plain digits are accepted
+            $nominal = is_array($form) ? ($form['nominal'] ?? null) : null;
+            if (is_string($nominal) && $nominal !== '' && ! preg_match('/^\d{1,15}$/', $nominal)) {
+                $v->errors()->add('form_data.nominal', 'Nilai transaksi diisi angka saja, contoh: 350000.');
+            }
             if (is_array($form)) {
                 $unknown = array_diff(array_map('strval', array_keys($form)), app(ComplaintLetterService::class)->placeholders($tpl->body));
                 if ($unknown) {

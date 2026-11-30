@@ -49,10 +49,10 @@ describe('HasilView', () => {
     expect(w.find('svg[data-mood]').attributes('data-mood')).toBe('caution')
     expect(w.text()).toContain(tinggi.override_reason)
     expect(w.findAll('[data-variant="warning"]').map((r) => r.text())).toEqual([
-      expect.stringContaining('Transfer ke rekening pribadi'),
-      expect.stringContaining('Ada'),
+      expect.stringMatching(/^Pertanyaan I4\?\s*Transfer ke rekening pribadi/),
+      expect.stringMatching(/^Pertanyaan I6\?\s*Ada/),
     ])
-    expect(w.findAll('[data-variant="positive"]').map((r) => r.text())).toEqual(['Pertanyaan I1?: 2 tahun atau lebih'])
+    expect(w.findAll('[data-variant="positive"]').map((r) => r.text())).toEqual(['Pertanyaan I1?2 tahun atau lebih'])
     expect(w.text()).toContain(tinggi.disclaimer)
     expect(w.text()).not.toContain('Modul yang disarankan')
   })

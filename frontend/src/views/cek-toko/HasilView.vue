@@ -29,9 +29,9 @@ const ready = ref(false) // gauge finished: reveal the reasons
 const level = computed(() => LEVEL[result.value?.risk_level] ?? LEVEL.sedang)
 const answerByCode = computed(() => Object.fromEntries((result.value?.answers ?? []).map((a) => [a.code, a])))
 const warnings = computed(() =>
-  (result.value?.reasons ?? []).map((r) => ({ code: r.code, title: answerByCode.value[r.code]?.option ?? r.code, text: r.explanation })),
+  (result.value?.reasons ?? []).map((r) => ({ code: r.code, label: answerByCode.value[r.code]?.question ?? '', title: answerByCode.value[r.code]?.option ?? r.code, text: r.explanation })),
 )
-const positives = computed(() => (result.value?.answers ?? []).filter((a) => a.risk_value === 0).map((a) => ({ code: a.code, title: `${a.question}: ${a.option}` })))
+const positives = computed(() => (result.value?.answers ?? []).filter((a) => a.risk_value === 0).map((a) => ({ code: a.code, label: a.question, title: a.option })))
 
 async function load() {
   status.value = 'loading'
@@ -67,7 +67,8 @@ onMounted(load)
 
   <div v-else class="grid gap-6 lg:grid-cols-[1fr_1.25fr]">
     <h1 class="sr-only">Hasil cek toko</h1>
-    <BaseCard class="relative flex flex-col items-center gap-3 overflow-hidden text-center">
+    <!-- self-start: the score card keeps its own height instead of stretching to the reasons column -->
+    <BaseCard class="relative flex flex-col items-center gap-3 overflow-hidden text-center lg:self-start">
       <ParticleBurst v-if="result.risk_level === 'rendah'" :delay="1400" />
       <div class="flex items-center gap-3 text-left lg:flex-col lg:text-center">
         <KikoMascot :mood="level.mood" :size="72" />
@@ -84,7 +85,7 @@ onMounted(load)
       <h2 id="alasan" class="text-xl font-bold">Kenapa hasilnya begini?</h2>
       <ul class="mt-3 flex flex-col gap-2">
         <li v-for="(r, i) in warnings" :key="r.code" class="kc-rise" :class="{ 'is-in': ready }" :style="{ transitionDelay: `${i * 200}ms` }">
-          <ReasonItem variant="warning" :title="r.title" :text="r.text" />
+          <ReasonItem variant="warning" :label="r.label" :title="r.title" :text="r.text" />
         </li>
         <li
           v-for="(r, i) in positives"
@@ -93,7 +94,7 @@ onMounted(load)
           :class="{ 'is-in': ready }"
           :style="{ transitionDelay: `${(warnings.length + i) * 200}ms` }"
         >
-          <ReasonItem variant="positive" :title="r.title" />
+          <ReasonItem variant="positive" :label="r.label" :title="r.title" />
         </li>
       </ul>
 
