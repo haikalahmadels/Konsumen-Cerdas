@@ -11,7 +11,7 @@ const items = computed(() => [
   { to: '/cek-toko', label: 'Cek Toko', icon: ShieldCheck },
   { to: '/edukasi', label: 'Edukasi', icon: BookOpen },
   { to: '/simulasi', label: 'Simulasi', icon: MessageSquareText },
-  auth.role === 'guest' ? { to: '/masuk', label: 'Masuk', icon: LogIn } : { to: '/akun', label: 'Akun', icon: UserRound },
+  auth.role === 'guest' ? { to: '/masuk', label: 'Masuk', icon: LogIn } : { to: '/akun', label: 'Profil', icon: UserRound },
 ])
 const isActive = (to) => (to === '/' ? route.path === '/' : route.path.startsWith(to))
 </script>

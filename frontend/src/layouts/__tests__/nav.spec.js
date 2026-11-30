@@ -37,10 +37,10 @@ describe('BottomNav', () => {
     expect(items.at(-1).text()).toBe('Masuk')
   })
 
-  it('ends with "Akun" for signed-in users', async () => {
+  it('ends with "Profil" for signed-in users', async () => {
     useAuthStore().user = { id: 1, name: 'Rina', role: 'user' }
     const w = await mountWith(BottomNav)
-    expect(w.findAll('a').at(-1).text()).toBe('Akun')
+    expect(w.findAll('a').at(-1).text()).toBe('Profil')
   })
 
   it('marks the active route with aria-current="page"', async () => {
@@ -52,6 +52,15 @@ describe('BottomNav', () => {
 })
 
 describe('AppHeader', () => {
+  it('shows the signed-in user by first name and initial, linking to the profile', async () => {
+    useAuthStore().user = { id: 1, name: 'rina maharani', role: 'user' }
+    const w = await mountWith(AppHeader)
+    const profile = w.find('a[href="/akun"]')
+    expect(profile.text()).toBe('Rrina')
+    expect(profile.attributes('aria-label')).toBe('Profil rina maharani')
+    expect(w.find('a[href="/masuk"]').exists()).toBe(false)
+  })
+
   it('becomes compact after scrolling past 16px', async () => {
     const w = await mountWith(AppHeader)
     expect(w.find('header').classes()).not.toContain('is-compact')

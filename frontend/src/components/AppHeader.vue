@@ -14,6 +14,9 @@ const links = [
   { to: '/surat-komplain', label: 'Surat Komplain' },
   { to: '/statistik', label: 'Statistik' },
 ]
+const fullName = computed(() => auth.user?.name?.trim() || 'Pengguna')
+const firstName = computed(() => fullName.value.split(/\s+/)[0])
+const initial = computed(() => fullName.value[0].toUpperCase())
 const active = computed(() => links.find((l) => route.path.startsWith(l.to))?.to ?? null)
 
 const compact = ref(false)
@@ -72,7 +75,17 @@ onBeforeUnmount(() => {
       </nav>
       <div class="flex items-center gap-2">
         <BaseButton v-if="auth.role === 'guest'" to="/masuk" variant="secondary">Masuk</BaseButton>
-        <BaseButton v-else to="/akun" variant="ghost">Akun</BaseButton>
+        <RouterLink
+          v-else
+          to="/akun"
+          :aria-label="`Profil ${fullName}`"
+          :aria-current="route.path.startsWith('/akun') ? 'page' : undefined"
+          class="press inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-surface/60 py-1 pl-1 pr-4 text-sm font-bold text-text transition-colors duration-[var(--dur-micro)] hover:border-primary-soft"
+          :class="route.path.startsWith('/akun') ? 'border-primary/50' : ''"
+        >
+          <span aria-hidden="true" class="grid size-8 place-items-center rounded-full bg-primary text-on-primary">{{ initial }}</span>
+          <span class="max-w-[10ch] truncate">{{ firstName }}</span>
+        </RouterLink>
       </div>
     </div>
   </header>

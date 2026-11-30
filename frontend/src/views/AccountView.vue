@@ -27,10 +27,10 @@ async function logout() {
 
 <template>
   <div class="mx-auto flex w-full max-w-[440px] flex-col gap-6">
-    <h1 class="text-2xl font-extrabold lg:text-[32px] lg:leading-10">Akun</h1>
+    <h1 class="text-2xl font-extrabold lg:text-[32px] lg:leading-10">Profil</h1>
 
     <section class="rounded-lg bg-surface p-6 shadow-card dark:border dark:border-border" aria-labelledby="akun-profil">
-      <h2 id="akun-profil" class="sr-only">Profil</h2>
+      <h2 id="akun-profil" class="sr-only">Data akun</h2>
       <p class="text-lg font-bold">{{ auth.user?.name }}</p>
       <p class="break-all text-text-muted">{{ auth.user?.email }}</p>
       <span v-if="auth.isAdmin" class="mt-3 inline-flex items-center gap-1.5 rounded-full bg-surface-muted px-3 py-1 text-xs font-bold text-primary">
@@ -40,7 +40,7 @@ async function logout() {
 
     <EvaluationChecklist v-if="!auth.isAdmin && progressStore.progress" :progress="progressStore.progress" />
 
-    <nav aria-label="Menu akun" class="flex flex-col gap-2">
+    <nav aria-label="Menu profil" class="flex flex-col gap-2">
       <BaseButton v-if="progressStore.progress?.pretest_done" variant="secondary" size="lg" block to="/tes/hasil">Hasil tes</BaseButton>
       <BaseButton variant="secondary" size="lg" block to="/akun/riwayat">Riwayat cek toko</BaseButton>
       <BaseButton variant="secondary" size="lg" block to="/akun/draf-surat">Draf surat</BaseButton>
