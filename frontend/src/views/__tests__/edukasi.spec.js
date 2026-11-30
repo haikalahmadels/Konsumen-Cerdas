@@ -96,6 +96,7 @@ describe('EdukasiView', () => {
     getProgress.mockResolvedValue({ pretest_done: false })
     const { wrapper } = await mountAt('/edukasi', true)
     expect(wrapper.text()).toContain('Kerjakan pre-test dulu')
+    expect(wrapper.findAll('a[href="/tes/pre"]')).toHaveLength(1) // one call to action, not two
     expect(rail(wrapper, 'Hak Konsumen').find('[data-episode] a').exists()).toBe(false)
     expect(rail(wrapper, 'Lanjutkan belajar')).toBeUndefined()
     wrapper.unmount()

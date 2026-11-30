@@ -3,6 +3,7 @@ import { vReveal } from '@/directives/reveal'
 import { onMounted, ref } from 'vue'
 import { Plus } from 'lucide-vue-next'
 import BaseButton from '@/components/BaseButton.vue'
+import BackLink from '@/components/BackLink.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import Skeleton from '@/components/Skeleton.vue'
 import { getMyReports, REPORT_STATUS, rupiah } from '@/api/reports'
@@ -37,6 +38,7 @@ onMounted(() => fetchPage(true))
 
 <template>
   <div class="mx-auto flex w-full max-w-[640px] flex-col gap-6">
+    <BackLink to="/akun">Profil</BackLink>
     <div class="flex flex-wrap items-end justify-between gap-3">
       <h1 class="text-2xl font-extrabold lg:text-[32px] lg:leading-10">Laporan saya</h1>
       <BaseButton variant="secondary" to="/lapor"><Plus :size="18" aria-hidden="true" />Laporan baru</BaseButton>
@@ -44,7 +46,7 @@ onMounted(() => fetchPage(true))
     <p class="text-sm text-text-muted">Laporan yang disetujui admin ikut dihitung di statistik publik, tanpa nama toko dan tanpa namamu.</p>
 
     <Skeleton v-if="loading" shape="card" />
-    <EmptyState v-else-if="!rows.length" title="Belum ada laporan." description="Kalau kamu pernah tertipu, laporkan modusnya supaya orang lain waspada." />
+    <EmptyState v-else-if="!rows.length" mood="thinking" action-label="Buat laporan" action-to="/lapor" title="Belum ada laporan." description="Kalau kamu pernah tertipu, laporkan modusnya supaya orang lain waspada." />
 
     <template v-else>
       <ol v-reveal="{ stagger: 50 }" class="flex flex-col gap-3">

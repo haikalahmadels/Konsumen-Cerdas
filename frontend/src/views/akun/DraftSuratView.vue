@@ -4,6 +4,7 @@ import { onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { Plus, Trash2 } from 'lucide-vue-next'
 import BaseButton from '@/components/BaseButton.vue'
+import BackLink from '@/components/BackLink.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import Skeleton from '@/components/Skeleton.vue'
 import { deleteDraft, getDrafts } from '@/api/complaints'
@@ -52,6 +53,7 @@ async function remove(id) {
 
 <template>
   <div class="mx-auto flex w-full max-w-[640px] flex-col gap-6">
+    <BackLink to="/akun">Profil</BackLink>
     <div class="flex flex-wrap items-end justify-between gap-3">
       <h1 class="text-2xl font-extrabold lg:text-[32px] lg:leading-10">Draf surat</h1>
       <BaseButton variant="secondary" to="/surat-komplain"><Plus :size="18" aria-hidden="true" />Surat baru</BaseButton>
@@ -59,7 +61,7 @@ async function remove(id) {
     <p class="text-sm text-text-muted">Draf hanya bisa dilihat olehmu. Hapus draf yang sudah tidak dipakai.</p>
 
     <Skeleton v-if="loading" shape="card" />
-    <EmptyState v-else-if="!rows.length" title="Belum ada draf surat." description="Simpan draf dari halaman Surat Komplain supaya bisa dilanjutkan nanti." />
+    <EmptyState v-else-if="!rows.length" mood="thinking" action-label="Buat surat" action-to="/surat-komplain" title="Belum ada draf surat." description="Simpan draf dari halaman Surat Komplain supaya bisa dilanjutkan nanti." />
 
     <template v-else>
       <ol v-reveal="{ stagger: 50 }" class="flex flex-col gap-3">

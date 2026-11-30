@@ -4,7 +4,7 @@ import { computed } from 'vue'
 // Horizontal labelled bars in plain HTML: label and value are text (text tokens), the bar only adds length.
 // Marks follow dataviz: <= 24px thick, 4px rounded data-end, square at the baseline.
 const props = defineProps({
-  items: { type: Array, required: true }, // { label, value, display? }[]
+  items: { type: Array, required: true }, // { label, value, display?, color? }[]
   max: { type: Number, default: null }, // scale; defaults to the largest value
   color: { type: String, required: true },
 })
@@ -22,7 +22,7 @@ const width = (v) => (scale.value > 0 ? Math.round((v / scale.value) * 1000) / 1
         <span class="shrink-0 tabular-nums text-text-muted">{{ item.display ?? fmt(item.value) }}</span>
       </div>
       <div class="h-3 w-full rounded-r-[4px] bg-surface-muted" aria-hidden="true">
-        <div data-bar class="h-full rounded-r-[4px]" :style="{ width: `${width(item.value)}%`, background: color }" />
+        <div data-bar class="h-full rounded-r-[4px]" :style="{ width: `${width(item.value)}%`, background: item.color ?? color }" />
       </div>
     </li>
   </ul>

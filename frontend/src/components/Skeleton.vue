@@ -18,12 +18,12 @@ const shapes = { line: 'h-4 w-full rounded-sm', card: 'h-28 w-full rounded-lg', 
 <template>
   <div aria-busy="true" aria-live="polite">
     <span class="sr-only">Memuat…</span>
-    <div v-if="visible" data-skeleton class="kc-shimmer bg-surface-muted" :class="shapes[shape] ?? shapes.line" />
+    <div v-if="visible" data-skeleton class="kc-shimmer border border-border bg-surface-muted" :class="shapes[shape] ?? shapes.line" />
   </div>
 </template>
 
 <style scoped>
 .kc-shimmer { position: relative; overflow: hidden; }
-.kc-shimmer::after { content: ''; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, rgb(143 211 197 / .12), transparent); animation: kc-shimmer 1.4s ease-in-out infinite; }
+.kc-shimmer::after { content: ''; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, rgb(143 211 197 / .2), transparent); animation: kc-shimmer 1.4s ease-in-out infinite; }
 @keyframes kc-shimmer { to { transform: translateX(100%); } }
 </style>

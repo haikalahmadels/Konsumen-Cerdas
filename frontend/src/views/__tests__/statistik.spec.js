@@ -58,6 +58,11 @@ describe('StatistikView', () => {
     expect(w.text()).toContain('Sebagian data adalah data contoh')
 
     const risk = w.findAll('section').find((s) => s.find('h2').text() === 'Distribusi tingkat risiko')
+    expect(risk.findAll('[data-bar]').map((b) => b.attributes('style'))).toEqual([
+      expect.stringContaining('var(--risk-low)'),
+      expect.stringContaining('var(--risk-mid)'),
+      expect.stringContaining('var(--risk-high)'),
+    ])
     await risk.find('button').trigger('click')
     expect(risk.findAll('tbody tr').map((r) => r.text())).toEqual(['Rendah71 (38,6%)', 'Sedang53 (28,8%)', 'Tinggi60 (32,6%)'])
   })

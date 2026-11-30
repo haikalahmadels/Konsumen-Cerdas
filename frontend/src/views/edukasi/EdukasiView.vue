@@ -98,7 +98,6 @@ const hero = computed(() => (featured.value ? poster(featured.value.category) : 
 
       <div v-if="needsPretest" role="status" class="mx-auto mb-6 mt-2 flex max-w-[1120px] flex-col gap-3 rounded-2xl border border-accent/30 bg-accent/10 p-4 sm:mx-4 sm:flex-row sm:items-center sm:justify-between md:mx-6 lg:mx-auto">
         <p class="font-semibold">Kerjakan pre-test dulu, ya. Materi terbuka setelah pre-test selesai.</p>
-        <BaseButton to="/tes/pre">Kerjakan pre-test</BaseButton>
       </div>
 
       <!-- RAILS -->

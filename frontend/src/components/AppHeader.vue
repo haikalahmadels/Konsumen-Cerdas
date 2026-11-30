@@ -25,12 +25,16 @@ const onScroll = () => (compact.value = window.scrollY > 16)
 // Sliding pill under the active link: measured from the link itself so labels of any width fit.
 const list = ref(null)
 const pill = ref({ left: 0, width: 0 })
+const slide = ref(false) // false while the pill first appears, so it never slides in from a stale spot
 async function placePill() {
   await nextTick()
   const el = list.value?.querySelector(`[data-link="${active.value}"]`)
   pill.value = el ? { left: el.offsetLeft, width: el.offsetWidth } : { left: 0, width: 0 }
 }
-watch(active, placePill)
+watch(active, (now, before) => {
+  slide.value = !!now && !!before
+  placePill()
+})
 onMounted(() => {
   onScroll()
   placePill()
@@ -58,7 +62,8 @@ onBeforeUnmount(() => {
             data-nav-pill
             :data-for="active"
             aria-hidden="true"
-            class="pointer-events-none absolute inset-y-1.5 rounded-full border border-primary/30 bg-primary/12 shadow-[0_0_18px_-6px_var(--primary)] transition-[left,width] duration-[var(--dur-enter)] ease-[var(--ease-enter)]"
+            class="pointer-events-none absolute inset-y-1.5 rounded-full border border-primary/30 bg-primary/12 shadow-[0_0_18px_-6px_var(--primary)]"
+            :class="slide ? 'transition-[left,width] duration-[var(--dur-enter)] ease-[var(--ease-enter)]' : ''"
             :style="{ left: `${pill.left}px`, width: `${pill.width}px` }"
           />
           <!-- no `relative` here: offsetLeft must be measured against the list for the pill -->

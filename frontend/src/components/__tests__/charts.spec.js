@@ -37,6 +37,13 @@ describe('BarList', () => {
     expect(bars[0].attributes('style')).toContain('width: 54.2%')
     expect(bars[1].attributes('style')).toContain('width: 27.1%')
   })
+
+  it('lets an item carry its own colour', () => {
+    const w = mount(BarList, { props: { items: [{ label: 'Tinggi', value: 5, color: 'var(--risk-high)' }, { label: 'Lain', value: 3 }], color: '#257de0' } })
+    const bars = w.findAll('[data-bar]')
+    expect(bars[0].attributes('style')).toContain('var(--risk-high)')
+    expect(bars[1].attributes('style')).toContain('rgb(37, 125, 224)')
+  })
 })
 
 describe('DateRangeFilter', () => {

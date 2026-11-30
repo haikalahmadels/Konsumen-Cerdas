@@ -49,7 +49,7 @@ const theme = computed(() => chartTheme())
 const risk = computed(() =>
   (stats.value?.risk_distribution ?? []).map((r) => {
     const pct = total.value ? (r.count / total.value) * 100 : 0
-    return { level: r.risk_level, label: RISK_META[r.risk_level].short, value: r.count, pct, display: `${num(pct)}% · ${num(r.count, 0)} penilaian` }
+    return { level: r.risk_level, label: RISK_META[r.risk_level].short, value: r.count, pct, color: `var(${RISK_META[r.risk_level].cssVar})`, display: `${num(pct)}% · ${num(r.count, 0)} penilaian` }
   }),
 )
 

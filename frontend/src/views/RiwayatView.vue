@@ -3,6 +3,7 @@ import { vReveal } from '@/directives/reveal'
 import { onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import BaseButton from '@/components/BaseButton.vue'
+import BackLink from '@/components/BackLink.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import RiskBadge from '@/components/RiskBadge.vue'
 import Skeleton from '@/components/Skeleton.vue'
@@ -37,6 +38,7 @@ onMounted(loadMore)
 
 <template>
   <div class="mx-auto flex w-full max-w-[640px] flex-col gap-4">
+    <BackLink to="/akun">Profil</BackLink>
     <h1 class="text-2xl font-extrabold lg:text-[32px] lg:leading-10">Riwayat cek toko</h1>
 
     <template v-if="loading">

@@ -24,7 +24,18 @@ describe('EvaluationChecklist', () => {
     expect(items[0].text()).toContain('Selesai')
     expect(items[1].text()).toContain('2 dari 3')
     expect(w.text()).toContain(base.next_step)
-    expect(w.findComponent(RouterLinkStub).props('to')).toBe('/edukasi')
+    expect(w.findAllComponents(RouterLinkStub).at(-1).props('to')).toBe('/edukasi')
+  })
+
+  it('links the steps that can be done now and says why the others wait', () => {
+    const w = mountWith({ ...base, pretest_done: false, modules_completed: 2, assessments_count: 0 })
+    const items = w.findAll('li')
+    expect(items[0].findComponent(RouterLinkStub).props('to')).toBe('/tes/pre')
+    expect(items[1].findComponent(RouterLinkStub).exists()).toBe(false)
+    expect(items[1].text()).toContain('2 dari 3')
+    expect(items[1].text()).toContain('Terbuka setelah pre-test')
+    expect(items[3].text()).toContain('Terbuka setelah langkah sebelumnya')
+    expect(w.text()).not.toContain('Terkunci')
   })
 
   it('shows the simulation step once F5 reports it', () => {

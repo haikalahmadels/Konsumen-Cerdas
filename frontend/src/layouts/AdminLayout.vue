@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { RouterLink, RouterView } from 'vue-router'
 import { Menu, X } from 'lucide-vue-next'
 import AppLogo from '@/components/AppLogo.vue'
+import RouteProgress from '@/components/RouteProgress.vue'
 import ToastHost from '@/components/ToastHost.vue'
 
 // Links are filled in by the admin feature plan; layout only (no Kiko, function first).
@@ -12,6 +13,7 @@ const open = ref(false)
 
 <template>
   <div class="min-h-dvh lg:flex">
+    <RouteProgress />
     <div class="flex items-center justify-between border-b border-border bg-surface px-4 py-2 lg:hidden">
       <AppLogo />
       <button type="button" class="inline-flex min-h-11 min-w-11 items-center justify-center" :aria-expanded="open" aria-controls="admin-nav" :aria-label="open ? 'Tutup menu' : 'Buka menu'" @click="open = !open">

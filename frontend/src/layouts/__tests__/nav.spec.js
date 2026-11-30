@@ -1,4 +1,4 @@
-import { mount } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { createPinia, setActivePinia } from 'pinia'
@@ -52,6 +52,17 @@ describe('BottomNav', () => {
 })
 
 describe('AppHeader', () => {
+  it('places the active pill without sliding when coming from a page outside the menu', async () => {
+    const w = await mountWith(AppHeader, '/akun')
+    expect(w.find('[data-nav-pill]').exists()).toBe(false)
+    await w.vm.$router.push('/statistik')
+    await flushPromises()
+    expect(w.find('[data-nav-pill]').classes()).not.toContain('transition-[left,width]')
+    await w.vm.$router.push('/edukasi')
+    await flushPromises()
+    expect(w.find('[data-nav-pill]').classes()).toContain('transition-[left,width]')
+  })
+
   it('shows the signed-in user by first name and initial, linking to the profile', async () => {
     useAuthStore().user = { id: 1, name: 'rina maharani', role: 'user' }
     const w = await mountWith(AppHeader)
