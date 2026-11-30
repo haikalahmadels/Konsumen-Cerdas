@@ -1,5 +1,5 @@
 <script setup>
-import { onBeforeUnmount, onMounted, ref, useId } from 'vue'
+import { onBeforeUnmount, ref, useId, watch } from 'vue'
 import { onVisible } from '@/directives/motion'
 import { Table2 } from 'lucide-vue-next'
 
@@ -19,7 +19,15 @@ const tableId = useId()
 const area = ref(null)
 const seen = ref(false)
 let seenObserver
-onMounted(() => (seenObserver = onVisible(area.value, () => (seen.value = true))))
+// the area only exists while there is data: watch it instead of reading it once on mount
+watch(
+  area,
+  (el) => {
+    seenObserver?.disconnect()
+    seenObserver = el ? onVisible(el, () => (seen.value = true)) : null
+  },
+  { flush: 'post' },
+)
 onBeforeUnmount(() => seenObserver?.disconnect())
 </script>
 

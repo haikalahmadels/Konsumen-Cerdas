@@ -26,6 +26,26 @@ describe('ChartPanel', () => {
   })
 })
 
+describe('ChartPanel without data', () => {
+  const props = { title: 'Simulasi ulasan', summary: '0 sesi', columns: ['Tanda bahaya', 'Terlewat'], rows: [], empty: true }
+  let observe
+  beforeEach(() => {
+    observe = vi.fn()
+    window.IntersectionObserver = vi.fn(function (cb) { this.observe = (el) => { observe(el); cb([{ isIntersecting: true }], this) }; this.unobserve = vi.fn(); this.disconnect = vi.fn() })
+  })
+  afterEach(() => delete window.IntersectionObserver)
+
+  it('mounts empty without watching a chart area that does not exist, and draws once data arrives', async () => {
+    const w = mount(ChartPanel, { props, slots: { default: '<div data-chart />' } })
+    expect(observe).not.toHaveBeenCalled()
+    expect(w.text()).toContain('Belum ada data')
+    await w.setProps({ empty: false, rows: [['Usia toko', 3]] })
+    await w.vm.$nextTick()
+    expect(observe).toHaveBeenCalledTimes(1)
+    expect(w.find('[data-chart]').exists()).toBe(true)
+  })
+})
+
 describe('BarList', () => {
   it('shows values as text and scales bars to the max', () => {
     const w = mount(BarList, {

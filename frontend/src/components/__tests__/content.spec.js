@@ -1,3 +1,5 @@
+import { nextTick } from 'vue'
+import { useReducedMotion } from '@/composables/useReducedMotion'
 import { mount, RouterLinkStub } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import StepProgress from '@/components/StepProgress.vue'
@@ -31,5 +33,15 @@ describe('StatCard', () => {
     const w = mount(StatCard, { props: { label: 'Total penilaian', value: 184 } })
     expect(w.text()).toContain('Total penilaian')
     expect(w.find('.sr-only').text()).toBe('184')
+  })
+
+  it('follows a value that changes after it has started (data loaded, filter changed)', async () => {
+    useReducedMotion().value = true // instant count, so the test reads the end value
+    const w = mount(StatCard, { props: { label: 'Terdaftar', value: 0 } })
+    await nextTick()
+    expect(w.find('[aria-hidden="true"]').text()).toBe('0')
+    await w.setProps({ value: 2 })
+    expect(w.find('[aria-hidden="true"]').text()).toBe('2')
+    useReducedMotion().value = false
   })
 })

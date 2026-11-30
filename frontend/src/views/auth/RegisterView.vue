@@ -108,14 +108,14 @@ async function submit() {
       />
       <BaseCheckbox id="register-consent" v-model="form.research_consent" :error="errors.research_consent?.[0]">
         Saya setuju data penggunaan saya dipakai untuk penelitian KonsumenCerdas. Nama dan email tidak ikut dalam data penelitian. Baca
-        <RouterLink to="/kebijakan-privasi" class="font-semibold text-primary underline underline-offset-2">Kebijakan Privasi</RouterLink>.
+        <RouterLink to="/kebijakan-privasi" class="-my-3 inline-block py-3 font-semibold text-primary underline underline-offset-2">Kebijakan Privasi</RouterLink>.
       </BaseCheckbox>
       <BaseButton type="submit" size="lg" block :loading="busy">Daftar</BaseButton>
     </form>
 
     <p class="mt-6 text-center text-sm">
       Sudah punya akun?
-      <RouterLink to="/masuk" class="font-semibold text-primary underline underline-offset-2">Masuk</RouterLink>
+      <RouterLink to="/masuk" class="-my-3 inline-block py-3 font-semibold text-primary underline underline-offset-2">Masuk</RouterLink>
     </p>
   </div>
   </AuthShell>

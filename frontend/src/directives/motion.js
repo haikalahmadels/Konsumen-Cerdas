@@ -8,6 +8,7 @@ const finePointer = () => !!window.matchMedia?.('(hover: hover) and (pointer: fi
 
 // Calls show() once the element is on screen (or at once without IntersectionObserver / with reduced motion).
 export function onVisible(el, show) {
+  if (!el) return null // nothing rendered to watch; observe(null) would throw and stall every later render
   if (useReducedMotion().value || typeof IntersectionObserver === 'undefined') {
     show()
     return null

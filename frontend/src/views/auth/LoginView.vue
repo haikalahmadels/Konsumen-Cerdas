@@ -87,7 +87,7 @@ async function submit() {
 
     <p class="mt-6 text-center text-sm">
       Belum punya akun?
-      <RouterLink to="/daftar" class="font-semibold text-primary underline underline-offset-2">Daftar</RouterLink>
+      <RouterLink to="/daftar" class="-my-3 inline-block py-3 font-semibold text-primary underline underline-offset-2">Daftar</RouterLink>
     </p>
   </div>
   </AuthShell>

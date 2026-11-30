@@ -53,7 +53,7 @@ async function start() {
         <Info :size="18" class="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
         <span>
           Masuk dulu supaya sesi ini tercatat untuk syarat post-test.
-          <RouterLink to="/masuk?redirect=/simulasi" class="font-semibold text-primary underline">Masuk</RouterLink>
+          <RouterLink to="/masuk?redirect=/simulasi" class="-my-3 inline-block py-3 font-semibold text-primary underline">Masuk</RouterLink>
         </span>
       </p>
 
